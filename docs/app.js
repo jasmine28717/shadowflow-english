@@ -7,7 +7,10 @@ const state = {
   topics: [],
   topicMap: {},
   lessons: [],
+  todayFormat: "vlog",
+  exploreFormat: "vlog",
   exploreTopic: "all",
+  exploreStars: 0,
   lesson: null,
   stage: 1,
   currentLineIdx: 0,
@@ -178,10 +181,20 @@ function switchTab(tab) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+function starsText(n) {
+  return "⭐️".repeat(Math.max(1, Math.min(3, Number(n) || 2)));
+}
+
+function formatBadge(fmt) {
+  return fmt === "vlog"
+    ? `<span class="format-chip vlog">🎬 生活 Vlog</span>`
+    : `<span class="format-chip ted">🎓 TED 演講</span>`;
+}
+
 // ---------- TAB 1: TODAY ----------
 
 function loadToday() {
-  const data = window.ShadowEngine.getToday();
+  const data = window.ShadowEngine.getToday(state.todayFormat);
   state.topics = data.topics || [];
   state.topicMap = Object.fromEntries(state.topics.map((t) => [t.id, t]));
 
@@ -198,12 +211,14 @@ function loadToday() {
       : `目前共收藏 ${data.total_srs_count} 個語塊，可隨時進行強化複習`;
 
   const aiBadge = $("#importAiBadge");
-  if (data.has_gemini_key) {
-    aiBadge.textContent = "✨ Gemini AI 已啟用";
-    aiBadge.classList.add("active");
-  } else {
-    aiBadge.textContent = "⚡ 免費規則模式";
-    aiBadge.classList.remove("active");
+  if (aiBadge) {
+    if (data.has_gemini_key) {
+      aiBadge.textContent = "✨ Gemini AI 已啟用";
+      aiBadge.classList.add("active");
+    } else {
+      aiBadge.textContent = "⚡ 免費規則模式";
+      aiBadge.classList.remove("active");
+    }
   }
 
   const pick = data.daily_pick;
@@ -218,21 +233,28 @@ function loadToday() {
         <div class="pick-thumb">
           <img src="${ytThumb(pick.youtube_id)}" alt="${escapeHtml(pick.title)}" />
           <div class="pick-thumb-overlay">
-            <span class="topic-chip">${tMeta.icon} ${tMeta.name_zh}</span>
-            <span class="diff-chip">${escapeHtml(pick.difficulty)} · ${pick.duration_sec}s</span>
+            ${formatBadge(pick.format)}
+            <span class="topic-chip">${tMeta.icon} ${escapeHtml(pick.subtopic || tMeta.name_zh)}</span>
+            <span class="diff-chip">${starsText(pick.stars)} · ${pick.duration_sec}s</span>
           </div>
         </div>
         <div class="pick-body">
+          <div class="muted" style="font-size:12px; font-weight:700;">博主 / 來源：${escapeHtml(pick.channel)}</div>
           <h3>${escapeHtml(pick.title)}</h3>
           <p class="muted">${escapeHtml(pick.summary_zh)}</p>
           <div class="preview-chips">${chips}</div>
-          <div style="margin-top:6px;">
+          <div style="margin-top:6px; display:flex; gap:8px; flex-wrap:wrap;">
             <button class="primary-btn" id="startDailyPickBtn">🎧 開始今日四階段跟讀</button>
+            <button class="ghost-btn sm" id="goExploreAllBtn">逛全部片單 →</button>
           </div>
         </div>
       </div>
     `;
     $("#startDailyPickBtn").addEventListener("click", () => openLesson(pick.id));
+    $("#goExploreAllBtn").addEventListener("click", () => {
+      state.exploreFormat = state.todayFormat;
+      switchTab("explore");
+    });
   }
 }
 
@@ -250,8 +272,22 @@ function loadExplore() {
   state.topics = window.ShadowEngine.getTopics();
   state.topicMap = Object.fromEntries(state.topics.map((t) => [t.id, t]));
 
+  const allAll = window.ShadowEngine.listLessons("all", "all", 0);
+  const vCount = allAll.filter((l) => l.format === "vlog").length;
+  const tCount = allAll.filter((l) => l.format === "ted").length;
+  $("#vlogTabCount").textContent = `${vCount} 堂 · 最道地日常`;
+  $("#tedTabCount").textContent = `${tCount} 堂 · 邏輯與科普`;
+  $("#allTabCount").textContent = `${allAll.length} 堂全覽`;
+
+  $$("#exploreChannelTabs .channel-tab").forEach((b) => {
+    b.classList.toggle("active", b.dataset.fmt === state.exploreFormat);
+  });
+  $$("#exploreStarPills .star-pill").forEach((b) => {
+    b.classList.toggle("active", Number(b.dataset.stars) === state.exploreStars);
+  });
+
   $("#exploreTopicPills").innerHTML = [
-    `<button class="topic-pill ${state.exploreTopic === "all" ? "active" : ""}" data-t="all">🌐 全部主題</button>`,
+    `<button class="topic-pill ${state.exploreTopic === "all" ? "active" : ""}" data-t="all">🌐 全部話題</button>`,
     ...state.topics.map(
       (t) =>
         `<button class="topic-pill ${state.exploreTopic === t.id ? "active" : ""}" data-t="${t.id}">${t.icon} ${t.name_zh}</button>`
@@ -265,14 +301,14 @@ function loadExplore() {
     });
   });
 
-  state.lessons = window.ShadowEngine.listLessons(state.exploreTopic);
+  state.lessons = window.ShadowEngine.listLessons(state.exploreTopic, state.exploreFormat, state.exploreStars);
   renderExploreGrid();
 }
 
 function renderExploreGrid() {
   const grid = $("#exploreLessonGrid");
   if (!state.lessons.length) {
-    grid.innerHTML = `<div class="empty-state">這個主題還沒有課程，在上方貼上 YouTube 連結與逐字稿即可建立！</div>`;
+    grid.innerHTML = `<div class="empty-state">目前篩選條件下沒有符合的課程，試著切換話題或星等，或展開下方自訂匯入 YouTube 影片！</div>`;
     return;
   }
   grid.innerHTML = state.lessons
@@ -282,15 +318,19 @@ function renderExploreGrid() {
         <article class="lesson-card" data-id="${l.id}">
           <div class="lesson-card-thumb">
             <img src="${ytThumb(l.youtube_id)}" alt="${escapeHtml(l.title)}" loading="lazy" />
+            <div class="card-thumb-badges">
+              ${formatBadge(l.format)}
+              <span class="star-badge">${starsText(l.stars)}</span>
+            </div>
           </div>
           <div class="lesson-card-body">
             <div class="lesson-card-meta">
-              <span class="topic-chip">${tMeta.icon} ${tMeta.name_zh}</span>
+              <span class="topic-chip">${tMeta.icon} ${escapeHtml(l.subtopic || tMeta.name_zh)}</span>
               <span class="diff-chip">${escapeHtml(l.difficulty)} · ${l.duration_sec}s</span>
               <span class="mastery-chip ${l.mastery_status}">${masteryLabel(l.mastery_status)}</span>
             </div>
             <div class="lesson-card-title">${escapeHtml(l.title)}</div>
-            <p class="muted" style="font-size:12px;">${escapeHtml(l.channel)} · ${l.chunk_count} 個道地語塊 · ${l.line_count} 句</p>
+            <p class="muted" style="font-size:12px;">🎙️ ${escapeHtml(l.channel)} · ${l.chunk_count} 個道地語塊 · ${l.line_count} 句</p>
           </div>
         </article>
       `;
@@ -307,6 +347,7 @@ async function handleImportSubmit(e) {
   const btn = $("#importSubmitBtn");
   const fb = $("#importFeedback");
   const url = $("#ytUrlInput").value.trim();
+  const format = $("#importFormatSelect").value;
   const topic = $("#importTopicSelect").value;
   const transcriptText = $("#importTranscriptInput").value.trim();
 
@@ -315,11 +356,12 @@ async function handleImportSubmit(e) {
   fb.classList.add("hidden");
 
   try {
-    const lesson = await window.ShadowEngine.importLesson({ url, topic, transcriptText, startSec: 0 });
+    const lesson = await window.ShadowEngine.importLesson({ url, topic, format, stars: 2, transcriptText, startSec: 0 });
     fb.textContent = `✅ 建立成功！已切分 ${lesson.lines.length} 句與 ${lesson.chunks.length} 個語塊（${lesson.analyzed_by === "gemini" ? "Gemini AI 深度拆解" : "本地規則模式"}）。`;
     fb.className = "import-feedback ok";
     $("#ytUrlInput").value = "";
     $("#importTranscriptInput").value = "";
+    state.exploreFormat = format;
     loadExplore();
     setTimeout(() => openLesson(lesson.id), 650);
   } catch (err) {
@@ -1153,10 +1195,32 @@ function saveCustomChunk() {
 
 function init() {
   $$(".nav-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
-  $("#goExploreLink").addEventListener("click", () => switchTab("explore"));
+  $$("#todayChannelToggle .ch-mini-btn").forEach((b) => {
+    b.addEventListener("click", () => {
+      state.todayFormat = b.dataset.fmt;
+      $$("#todayChannelToggle .ch-mini-btn").forEach((x) => x.classList.toggle("active", x === b));
+      loadToday();
+    });
+  });
+  $$("#exploreChannelTabs .channel-tab").forEach((b) => {
+    b.addEventListener("click", () => {
+      state.exploreFormat = b.dataset.fmt;
+      state.exploreTopic = "all";
+      state.exploreStars = 0;
+      loadExplore();
+    });
+  });
+  $$("#exploreStarPills .star-pill").forEach((b) => {
+    b.addEventListener("click", () => {
+      state.exploreStars = Number(b.dataset.stars);
+      loadExplore();
+    });
+  });
   $("#quickReviewTile").addEventListener("click", () => switchTab("review"));
   $("#quickImportTile").addEventListener("click", () => {
     switchTab("explore");
+    const det = document.querySelector(".import-collapsible");
+    if (det) det.open = true;
     setTimeout(() => $("#ytUrlInput").focus(), 200);
   });
   $("#goSelectLessonBtn").addEventListener("click", () => switchTab("explore"));
