@@ -473,10 +473,13 @@ function renderHighFreqSection() {
   grid.innerHTML = res.items
     .map(
       (x) => `
-      <div class="hf-card">
+      <div class="hf-card clickable-hf" data-hfid="${x.id}">
         <div class="hf-top">
           <span class="topic-chip">${escapeHtml(x.category)}</span>
-          <button class="ghost-btn sm hf-speak-btn" data-text="${escapeHtml(x.phrase)}">🔊 聽發音</button>
+          <div style="display:flex; gap:6px;">
+            <button class="ghost-btn sm hf-speak-btn" data-text="${escapeHtml(x.phrase)}">🔊 發音</button>
+            <button class="ghost-btn sm hf-open-btn" data-hfid="${x.id}">🎭 實戰延伸 →</button>
+          </div>
         </div>
         <div class="hf-phrase">${escapeHtml(x.phrase)}</div>
         <div style="font-weight:700; font-size:14px;">${escapeHtml(x.meaning_zh)}</div>
@@ -491,8 +494,248 @@ function renderHighFreqSection() {
     .join("");
 
   $$("#hfCardsGrid .hf-speak-btn, #hfCardsGrid .inline-speak").forEach((btn) => {
-    btn.addEventListener("click", () => speakNative(btn.dataset.text));
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      speakNative(btn.dataset.text);
+    });
   });
+  $$("#hfCardsGrid .hf-open-btn, #hfCardsGrid .clickable-hf").forEach((el) => {
+    el.addEventListener("click", () => {
+      const expr = res.items.find((x) => x.id === el.dataset.hfid);
+      if (expr) openHfDetailDrawer(expr);
+    });
+  });
+}
+
+// ---------- High-Frequency Scenario Drawer & 4-Turn Interactive Roleplay ----------
+
+const rpState = {
+  expr: null,
+  scenario: null,
+  dialogue: [],
+  active: false,
+  turnIdx: 0,
+  rec: null,
+};
+
+function stopRoleplay() {
+  rpState.active = false;
+  if (rpState.rec) {
+    try { rpState.rec.stop(); } catch (_) {}
+    rpState.rec = null;
+  }
+  window.speechSynthesis?.cancel();
+}
+
+function openHfDetailDrawer(expr) {
+  stopRoleplay();
+  const scenario = window.resolveScenarioForExpr ? window.resolveScenarioForExpr(expr) : null;
+  if (!scenario) return;
+
+  rpState.expr = expr;
+  rpState.scenario = scenario;
+  rpState.dialogue = [...scenario.dialogue];
+  rpState.active = false;
+  rpState.turnIdx = 0;
+
+  $("#hfdCategory").textContent = `${expr.category} · ${scenario.title}`;
+  $("#hfdPhrase").textContent = expr.phrase;
+  $("#hfdMeaning").textContent = expr.meaning_zh;
+  $("#hfdContrast").innerHTML = expr.chinglish ? `避開中式直譯：<s>${escapeHtml(expr.chinglish)}</s>` : "";
+  $("#hfdTip").textContent = `🗣️ 連音/重音：${expr.tip || "自然連讀帶過功能詞"}`;
+
+  // 1. Real YouTube Clips (YouGlish exact phrase + YouTube scenario search + related in-app Vlogs!)
+  const cleanQ = expr.phrase.replace(/[?!.,]/g, "").trim();
+  $("#hfdYouglishLink").href = `https://youglish.com/pronounce/${encodeURIComponent(cleanQ)}/english/us`;
+  $("#hfdYtSearchLink").href = `https://www.youtube.com/results?search_query=${encodeURIComponent(scenario.yt_query)}`;
+
+  const allLessons = window.ShadowEngine.listLessons({});
+  const matchedVlogs = (scenario.related_lesson_ids || [])
+    .map((ytId) => allLessons.find((l) => l.youtube_id === ytId))
+    .filter(Boolean)
+    .slice(0, 2);
+
+  $("#hfdRelatedVlogs").innerHTML = matchedVlogs.length
+    ? `<div class="muted" style="font-size:12px; margin:8px 0 5px;">站內相關實境跟讀課（點擊直接進跟讀室）：</div>` +
+      matchedVlogs
+        .map(
+          (l) => `
+        <button class="related-vlog-pill" data-lid="${l.id}">
+          <span>🎧 ${escapeHtml(l.creator || l.channel)} · ${escapeHtml(l.title.split("—")[0].trim())}</span>
+          <em>→</em>
+        </button>`
+        )
+        .join("")
+    : "";
+
+  $$("#hfdRelatedVlogs .related-vlog-pill").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      $("#hfDetailModal").classList.add("hidden");
+      stopRoleplay();
+      openLesson(Number(btn.dataset.lid));
+    });
+  });
+
+  // 2. Related Modifiers / Word Swaps Toolkit
+  $("#hfdModTitle").textContent = `🧩 ${scenario.title.replace(/^[^\s]+\s*/, "")}延伸替換詞（點一下聽發音）`;
+  $("#hfdModifiersGrid").innerHTML = (scenario.modifiers || [])
+    .map(
+      (m) => `
+      <button class="mod-chip-btn" data-en="${escapeHtml(m.en)}">
+        <b>${escapeHtml(m.en)}</b>
+        <span>${escapeHtml(m.zh)}</span>
+      </button>`
+    )
+    .join("");
+  $$("#hfdModifiersGrid .mod-chip-btn").forEach((b) => {
+    b.addEventListener("click", () => speakNative(b.dataset.en.split("/")[0].trim()));
+  });
+
+  // 3. Dialogue & Roleplay setup
+  const settings = window.ShadowEngine.getSettings();
+  $("#btnAiGenDialogue").classList.toggle("hidden", !settings.has_gemini_key);
+  $("#roleplayDock").classList.add("hidden");
+  $("#rpFeedback").classList.add("hidden");
+  $("#btnStartRoleplay").textContent = "🎭 輪流語音對練";
+
+  renderHfDialogue();
+  $("#hfDetailModal").classList.remove("hidden");
+}
+
+function renderHfDialogue() {
+  $("#hfdDialogueBox").innerHTML = rpState.dialogue
+    .map((line, i) => {
+      const isCurrent = rpState.active && i === rpState.turnIdx;
+      const isDone = rpState.active && i < rpState.turnIdx;
+      return `
+        <div class="dlg-row ${line.role} ${isCurrent ? "current" : ""} ${isDone ? "done" : ""}" data-didx="${i}">
+          <div class="dlg-speaker">${escapeHtml(line.speaker)} ${isCurrent && line.role === "you" ? "· 👈 輪到你說！" : ""}</div>
+          <div class="dlg-bubble">
+            <div class="dlg-en">${escapeHtml(line.en)}</div>
+            <div class="dlg-zh">${escapeHtml(line.zh)}</div>
+          </div>
+        </div>`;
+    })
+    .join("");
+
+  $$("#hfdDialogueBox .dlg-row").forEach((row) => {
+    row.addEventListener("click", () => {
+      const idx = Number(row.dataset.didx);
+      if (rpState.dialogue[idx]) speakNative(rpState.dialogue[idx].en);
+    });
+  });
+}
+
+function runRoleplayTurn() {
+  if (!rpState.active) return;
+  if (rpState.turnIdx >= rpState.dialogue.length) {
+    rpState.active = false;
+    $("#rpStatusText").textContent = "🎉 太棒了！你已完成整段 4 回合真實對話！";
+    $("#btnRpSpeak").classList.add("hidden");
+    $("#btnRpNext").textContent = "🔁 再練一遍";
+    renderHfDialogue();
+    return;
+  }
+
+  renderHfDialogue();
+  const cur = rpState.dialogue[rpState.turnIdx];
+  $("#rpFeedback").classList.add("hidden");
+
+  if (cur.role === "other") {
+    $("#btnRpSpeak").classList.add("hidden");
+    $("#btnRpListenModel").classList.add("hidden");
+    $("#btnRpNext").textContent = "跳過 ⏭";
+    $("#rpStatusText").textContent = `🔊 ${cur.speaker} 正在說話…`;
+    if (window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(cur.en);
+      u.lang = "en-US";
+      u.rate = 0.94;
+      u.onend = () => {
+        if (!rpState.active) return;
+        rpState.turnIdx++;
+        runRoleplayTurn();
+      };
+      window.speechSynthesis.speak(u);
+    } else {
+      setTimeout(() => {
+        if (rpState.active) { rpState.turnIdx++; runRoleplayTurn(); }
+      }, 1500);
+    }
+  } else {
+    $("#btnRpSpeak").classList.remove("hidden");
+    $("#btnRpSpeak").textContent = "🎙️ 按下開口回話";
+    $("#btnRpListenModel").classList.remove("hidden");
+    $("#btnRpNext").textContent = "下一句 ⏭";
+    $("#rpStatusText").textContent = "👉 輪到你回話！看著上方右邊氣泡直接開口說：";
+  }
+}
+
+function speakRoleplayUserTurn() {
+  const cur = rpState.dialogue[rpState.turnIdx];
+  if (!cur) return;
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec) return showToast("此瀏覽器不支援語音辨識，請先點「🔊 聽示範」跟著唸再按「下一句」！");
+
+  const btn = $("#btnRpSpeak");
+  const fb = $("#rpFeedback");
+  let heard = "";
+  const rec = new SpeechRec();
+  rec.lang = "en-US";
+  rec.interimResults = true;
+  rec.onstart = () => {
+    btn.classList.add("recording");
+    btn.textContent = "🎙️ 聆聽中… 說完自動核對";
+  };
+  rec.onresult = (ev) => {
+    let t = "";
+    for (let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript + " ";
+    heard = t.trim();
+    $("#rpStatusText").textContent = `你說：「${heard}」`;
+  };
+  rec.onend = () => {
+    btn.classList.remove("recording");
+    btn.textContent = "🎙️ 再說一次";
+    if (!heard) return;
+    const chk = window.ShadowEngine.checkSpokenAnswer(cur.en, heard);
+    fb.classList.remove("hidden");
+    if (chk.score >= 65) {
+      fb.className = "drill-feedback ok";
+      fb.innerHTML = `✅ <strong>漂亮！（命中 ${chk.score}%）</strong> 馬上進入下一回合！`;
+      setTimeout(() => {
+        if (rpState.active) { rpState.turnIdx++; runRoleplayTurn(); }
+      }, 1100);
+    } else {
+      fb.className = "drill-feedback warn";
+      fb.innerHTML = `💡 命中 ${chk.score}% — 可按「再說一次」多練一遍，或直接按「下一句 ⏭」繼續！`;
+    }
+  };
+  rpState.rec = rec;
+  try { rec.start(); } catch (_) {}
+}
+
+async function generateAiDialogueForExpr() {
+  const expr = rpState.expr;
+  if (!expr) return;
+  const btn = $("#btnAiGenDialogue");
+  btn.disabled = true;
+  btn.textContent = "AI 生成中…";
+  try {
+    const res = await window.ShadowEngine.generateScenarioDialogue(expr);
+    if (res && Array.isArray(res.dialogue) && res.dialogue.length >= 2) {
+      rpState.dialogue = res.dialogue;
+      rpState.active = false;
+      rpState.turnIdx = 0;
+      $("#roleplayDock").classList.add("hidden");
+      renderHfDialogue();
+      showToast("✨ 已生成這句表達的全新 4 回合對話！");
+    } else {
+      showToast("無法生成新對話，請確認設定裡的 Gemini API Key");
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "✨ AI 換新對話";
+  }
 }
 
 function renderExploreGrid() {
@@ -1778,6 +2021,45 @@ function init() {
   $("#btnOpenCustomChunk").addEventListener("click", () => $("#customChunkModal").classList.remove("hidden"));
   $("#closeCustomChunkBtn").addEventListener("click", () => $("#customChunkModal").classList.add("hidden"));
   $("#saveCustomChunkBtn").addEventListener("click", saveCustomChunk);
+
+  // High-Frequency Scenario Drawer & Roleplay events
+  $("#closeHfDetailBtn").addEventListener("click", () => {
+    stopRoleplay();
+    $("#hfDetailModal").classList.add("hidden");
+  });
+  $("#hfDetailModal").addEventListener("click", (e) => {
+    if (e.target.id === "hfDetailModal") {
+      stopRoleplay();
+      $("#hfDetailModal").classList.add("hidden");
+    }
+  });
+  $("#hfdSpeakMain").addEventListener("click", () => {
+    if (rpState.expr) speakNative(rpState.expr.phrase);
+  });
+  $("#btnStartRoleplay").addEventListener("click", () => {
+    stopRoleplay();
+    rpState.active = true;
+    rpState.turnIdx = 0;
+    $("#roleplayDock").classList.remove("hidden");
+    runRoleplayTurn();
+  });
+  $("#btnRpSpeak").addEventListener("click", speakRoleplayUserTurn);
+  $("#btnRpListenModel").addEventListener("click", () => {
+    const cur = rpState.dialogue[rpState.turnIdx];
+    if (cur) speakNative(cur.en);
+  });
+  $("#btnRpNext").addEventListener("click", () => {
+    if (!rpState.active) {
+      rpState.active = true;
+      rpState.turnIdx = 0;
+      runRoleplayTurn();
+      return;
+    }
+    window.speechSynthesis?.cancel();
+    rpState.turnIdx++;
+    runRoleplayTurn();
+  });
+  $("#btnAiGenDialogue").addEventListener("click", generateAiDialogueForExpr);
 
   loadToday();
   loadExplore();
