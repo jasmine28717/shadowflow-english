@@ -144,7 +144,7 @@
       hydrateSeedLesson(src, nextIds, srsCards, true)
     );
     return {
-      version: 3,
+      version: 4,
       nextIds,
       lessons,
       srsCards,
@@ -212,8 +212,8 @@
       }
     });
 
-    if (db.version !== 3) {
-      db.version = 3;
+    if (db.version !== 4) {
+      db.version = 4;
       changed = true;
     }
     if (changed) saveDB(db);
