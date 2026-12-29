@@ -1,4 +1,42 @@
-// ShadowFlow Curated Dual-Channel Dataset: 6 Everyday Vlogs & Dialogues + 6 TED Deep Dives
+// ShadowFlow v3 Granular 5-Module Dataset: 15 Real YouTube Lessons + 36 High-Frequency Spoken Expressions
+window.SHADOWFLOW_MODULES = [
+  {
+    "id": "vlog_basic",
+    "name": "Vlog 口語（入門）",
+    "short": "Vlog 入門",
+    "icon": "🎬",
+    "desc": "具體生活場景：居家、日常、美食、出行、社交"
+  },
+  {
+    "id": "vlog_adv",
+    "name": "Vlog 口語（進階）",
+    "short": "Vlog 進階",
+    "icon": "💭",
+    "desc": "進階自然口語：心態、自我成長、居家作息、雙人對談"
+  },
+  {
+    "id": "high_freq",
+    "name": "口語高頻表達庫",
+    "short": "高頻口語",
+    "icon": "🗣️",
+    "desc": "36 組母語高頻語塊，支援發音與一鍵加入 SRS 複習"
+  },
+  {
+    "id": "workplace",
+    "name": "職場口語",
+    "short": "職場口語",
+    "icon": "💼",
+    "desc": "會議溝通、客戶對談、專案協作、金融與科技趨勢"
+  },
+  {
+    "id": "ielts_ted",
+    "name": "雅思＆深度演講",
+    "short": "雅思＆TED",
+    "icon": "🎯",
+    "desc": "IELTS Part 1-3 高分實戰 ＋ TED 科普與觀點敘事"
+  }
+];
+
 window.SHADOWFLOW_TOPICS = [
   {
     "id": "daily",
@@ -41,6 +79,405 @@ window.SHADOWFLOW_TOPICS = [
     "name_en": "Storytelling",
     "icon": "🎙️",
     "color": "#ec4899"
+  }
+];
+
+window.SHADOWFLOW_HIGH_FREQ = [
+  {
+    "id": "hf_01",
+    "category": "情緒 Mood",
+    "topic": "daily",
+    "phrase": "I'm completely wiped out",
+    "meaning_zh": "我累癱了、徹底沒電了",
+    "chinglish": "I am very very tired",
+    "tip": "wipe-dout（p 輕爆破接 out）",
+    "example": "After back-to-back meetings all day, I'm completely wiped out.",
+    "example_zh": "一整天連軸開會後，我徹底累癱了。"
+  },
+  {
+    "id": "hf_02",
+    "category": "情緒 Mood",
+    "topic": "daily",
+    "phrase": "I'm stoked about it",
+    "meaning_zh": "我超興奮、超期待這件事！",
+    "chinglish": "I am very excited about it",
+    "tip": "stoke-da-bout-it",
+    "example": "I'm so stoked about our Kyoto trip next month!",
+    "example_zh": "我對下個月的京都之旅超期待！"
+  },
+  {
+    "id": "hf_03",
+    "category": "情緒 Mood",
+    "topic": "daily",
+    "phrase": "I'm a bit overwhelmed",
+    "meaning_zh": "我有點喘不過氣、壓力太大吃不消",
+    "chinglish": "I have too much pressure",
+    "tip": "o-ver-WHELMED（重音在第三音節）",
+    "example": "With three deadlines this week, I'm feeling a bit overwhelmed.",
+    "example_zh": "這週三個截止日撞在一起，我有點喘不過氣。"
+  },
+  {
+    "id": "hf_04",
+    "category": "情緒 Mood",
+    "topic": "daily",
+    "phrase": "It totally made my day",
+    "meaning_zh": "這件事讓我今天心情超好！",
+    "chinglish": "It made me very happy today",
+    "tip": "to-ddally made my day",
+    "example": "Getting that sweet message from you totally made my day.",
+    "example_zh": "收到你那則暖心訊息，我今天整天心情都超好。"
+  },
+  {
+    "id": "hf_05",
+    "category": "情緒 Mood",
+    "topic": "daily",
+    "phrase": "I'm not really in the mood",
+    "meaning_zh": "我現在不太有興致／沒心情",
+    "chinglish": "I don't have the mood now",
+    "tip": "not really in-the mood",
+    "example": "Thanks for inviting me, but I'm not really in the mood to go out tonight.",
+    "example_zh": "謝謝約我，但我今晚不太有興致出門。"
+  },
+  {
+    "id": "hf_06",
+    "category": "情緒 Mood",
+    "topic": "daily",
+    "phrase": "That's a huge relief",
+    "meaning_zh": "真是鬆了一大口氣！",
+    "chinglish": "I feel very relaxed now",
+    "tip": "that-sa huge re-LIEF",
+    "example": "The flight isn't delayed anymore? Oh, that's a huge relief!",
+    "example_zh": "班機沒延誤了？喔，真是鬆了一大口氣！"
+  },
+  {
+    "id": "hf_07",
+    "category": "日常萬用 Everyday",
+    "topic": "daily",
+    "phrase": "I'm gonna run some errands",
+    "meaning_zh": "我要出門辦點雜事（領貨、買日用品、跑銀行）",
+    "chinglish": "I will go out to do some daily things",
+    "tip": "gonna run su-me-rrands",
+    "example": "I'm gonna run a few errands this afternoon and grab groceries.",
+    "example_zh": "我今天下午要去辦點雜事順便採買食材。"
+  },
+  {
+    "id": "hf_08",
+    "category": "日常萬用 Everyday",
+    "topic": "daily",
+    "phrase": "Let's play it by ear",
+    "meaning_zh": "我們到時候看情況再決定吧",
+    "chinglish": "Let's decide when the time comes",
+    "tip": "play-it-by-ear（連成一氣）",
+    "example": "I'm not sure what the weather will be like, so let's play it by ear.",
+    "example_zh": "不確定天氣怎樣，我們到時看情況再決定吧。"
+  },
+  {
+    "id": "hf_09",
+    "category": "日常萬用 Everyday",
+    "topic": "daily",
+    "phrase": "It slipped my mind",
+    "meaning_zh": "我一時忘了、從我腦袋溜走了",
+    "chinglish": "I forgot it completely",
+    "tip": "slipt-my mind",
+    "example": "Oh no, replying to that email completely slipped my mind!",
+    "example_zh": "糟糕，回覆那封信的事我完全忘記了！"
+  },
+  {
+    "id": "hf_10",
+    "category": "日常萬用 Everyday",
+    "topic": "daily",
+    "phrase": "I'm down for whatever",
+    "meaning_zh": "我都 OK、吃什麼去哪我都隨意！",
+    "chinglish": "Anything is okay for me",
+    "tip": "I'm down fer wha-de-ver",
+    "example": "Thai food or sushi? Honestly, I'm down for whatever.",
+    "example_zh": "泰式還是壽司？老實說我都 OK！"
+  },
+  {
+    "id": "hf_11",
+    "category": "日常萬用 Everyday",
+    "topic": "daily",
+    "phrase": "Time flies when you're having fun",
+    "meaning_zh": "開心時時間過得特別快",
+    "chinglish": "Time goes fast when happy",
+    "tip": "having fun 輕快收尾",
+    "example": "Wait, it's already midnight? Time really flies when you're having fun.",
+    "example_zh": "等等，已經半夜十二點了？快樂時光過得真快。"
+  },
+  {
+    "id": "hf_12",
+    "category": "日常萬用 Everyday",
+    "topic": "daily",
+    "phrase": "I'm calling it a day",
+    "meaning_zh": "今天就到此為止、收工啦！",
+    "chinglish": "I will stop working today",
+    "tip": "ca-lling-i-da day",
+    "example": "My brain is fried—I'm calling it a day and heading home.",
+    "example_zh": "腦袋燒乾了，今天收工回家！"
+  },
+  {
+    "id": "hf_13",
+    "category": "人際社交 Relationship",
+    "topic": "interviews",
+    "phrase": "We should catch up soon",
+    "meaning_zh": "我們改天一定要約出來敘敘舊！",
+    "chinglish": "We should meet and talk about recent life",
+    "tip": "ca-chup soon",
+    "example": "It's been ages! We should definitely catch up over coffee next week.",
+    "example_zh": "好久沒見了！下週一定要約喝咖啡敘敘舊。"
+  },
+  {
+    "id": "hf_14",
+    "category": "人際社交 Relationship",
+    "topic": "interviews",
+    "phrase": "We hit it off right away",
+    "meaning_zh": "我們一見如故、馬上就超聊得來",
+    "chinglish": "We became good friends very fast",
+    "tip": "hi-di-doff righ-da-way",
+    "example": "I was nervous before meeting my new teammate, but we hit it off right away.",
+    "example_zh": "見新同事前有點緊張，但我們馬上就超聊得來。"
+  },
+  {
+    "id": "hf_15",
+    "category": "人際社交 Relationship",
+    "topic": "interviews",
+    "phrase": "I can totally relate",
+    "meaning_zh": "我完全懂、超有共鳴！",
+    "chinglish": "I have the exact same feeling",
+    "tip": "to-ddally re-LATE",
+    "example": "Feeling awkward at networking events? Oh, I can totally relate.",
+    "example_zh": "在社交場合覺得尷尬嗎？喔，我完全懂！"
+  },
+  {
+    "id": "hf_16",
+    "category": "人際社交 Relationship",
+    "topic": "interviews",
+    "phrase": "She's so down-to-earth",
+    "meaning_zh": "她超接地氣、親切沒架子",
+    "chinglish": "She is very friendly and not proud",
+    "tip": "down-ta-earth",
+    "example": "Even though she's a VP, she's super down-to-earth and easy to talk to.",
+    "example_zh": "雖然她是副總，但她超沒架子又好聊。"
+  },
+  {
+    "id": "hf_17",
+    "category": "人際社交 Relationship",
+    "topic": "interviews",
+    "phrase": "Don't take it personally",
+    "meaning_zh": "別往心裡去、不是針對你",
+    "chinglish": "Don't think it is about you",
+    "tip": "ta-kit per-so-na-lly",
+    "example": "He's just stressed about the deadline—don't take it personally.",
+    "example_zh": "他只是因為截止日壓力大，別往心裡去。"
+  },
+  {
+    "id": "hf_18",
+    "category": "人際社交 Relationship",
+    "topic": "interviews",
+    "phrase": "Let's stay in touch",
+    "meaning_zh": "保持聯絡喔！",
+    "chinglish": "Let's keep contacting each other",
+    "tip": "stay-in touch",
+    "example": "Loved meeting you at the conference—let's definitely stay in touch!",
+    "example_zh": "很開心在研討會認識你，一定要保持聯絡！"
+  },
+  {
+    "id": "hf_19",
+    "category": "旅遊美食 Travel & Food",
+    "topic": "travel",
+    "phrase": "Can I grab an iced oat latte to go?",
+    "meaning_zh": "我可以外帶一杯冰燕麥拿鐵嗎？（grab 比 buy 更自然！）",
+    "chinglish": "I want to buy one iced oat latte take out",
+    "tip": "ca-nai gra-ban iced oat la-dde ta go",
+    "example": "Hi! Can I grab a medium iced oat latte to go, less ice please?",
+    "example_zh": "嗨！可以外帶一杯中杯冰燕麥拿鐵、少冰嗎？"
+  },
+  {
+    "id": "hf_20",
+    "category": "旅遊美食 Travel & Food",
+    "topic": "travel",
+    "phrase": "That really hit the spot",
+    "meaning_zh": "這一口太過癮了、剛好解饞解渴！",
+    "chinglish": "This food tastes very delicious and right",
+    "tip": "hit-the spot（t 吞音）",
+    "example": "A hot bowl of beef noodles on a rainy night really hit the spot.",
+    "example_zh": "下雨的晚上來碗熱呼呼的牛肉麵真的超滿足。"
+  },
+  {
+    "id": "hf_21",
+    "category": "旅遊美食 Travel & Food",
+    "topic": "travel",
+    "phrase": "It's off the beaten path",
+    "meaning_zh": "這是個私房冷門秘境（非觀光客擠爆的地方）",
+    "chinglish": "It is a place not many tourists know",
+    "tip": "off-the bea-ten path",
+    "example": "We love exploring little coastal towns that are off the beaten path.",
+    "example_zh": "我們最愛探索觀光客不多的小海濱城鎮。"
+  },
+  {
+    "id": "hf_22",
+    "category": "旅遊美食 Travel & Food",
+    "topic": "travel",
+    "phrase": "What do you recommend here?",
+    "meaning_zh": "這裡有什麼招牌推薦嗎？（點餐萬用神句）",
+    "chinglish": "What food is the most famous here?",
+    "tip": "wha-ddu-ya recommend here",
+    "example": "Everything looks amazing—what do you recommend for first-timers?",
+    "example_zh": "每道看起來都超讚，第一次來你推薦點什麼？"
+  },
+  {
+    "id": "hf_23",
+    "category": "旅遊美食 Travel & Food",
+    "topic": "travel",
+    "phrase": "Could we get the check, please?",
+    "meaning_zh": "麻煩幫我們結帳（美式常用 check，英式常用 bill）",
+    "chinglish": "Please give me the money paper",
+    "tip": "could-we get-the check",
+    "example": "Whenever you get a chance, could we get the check, please?",
+    "example_zh": "方便的時候，可以幫我們結帳嗎？"
+  },
+  {
+    "id": "hf_24",
+    "category": "旅遊美食 Travel & Food",
+    "topic": "travel",
+    "phrase": "We're just browsing, thanks",
+    "meaning_zh": "我們先隨便看看，謝謝（逛街應付店員神句！）",
+    "chinglish": "We only look around, thank you",
+    "tip": "we're jus brow-zing",
+    "example": "Do you need help finding a size? — Oh, we're just browsing, thanks!",
+    "example_zh": "需要幫您找尺寸嗎？——喔我們先看看就好，謝謝！"
+  },
+  {
+    "id": "hf_25",
+    "category": "職場溝通 Workplace",
+    "topic": "economics",
+    "phrase": "Just to make sure we're on the same page",
+    "meaning_zh": "確認一下我們雙方有達成共識／認知一致",
+    "chinglish": "Let's check if we understand the same",
+    "tip": "jus-ta make sure we're on-the same page",
+    "example": "Just to make sure we're on the same page, are we aiming to launch Friday?",
+    "example_zh": "確認一下我們的共識：我們目標是週五上線對嗎？"
+  },
+  {
+    "id": "hf_26",
+    "category": "職場溝通 Workplace",
+    "topic": "economics",
+    "phrase": "Let's circle back to that",
+    "meaning_zh": "我們稍後再回頭討論這件事",
+    "chinglish": "Let's talk about it again later",
+    "tip": "cir-cle back-ta that",
+    "example": "Great question—let's circle back to budget once we lock in the scope.",
+    "example_zh": "好問題，等我們確認完範疇後再回頭討論預算。"
+  },
+  {
+    "id": "hf_27",
+    "category": "職場溝通 Workplace",
+    "topic": "economics",
+    "phrase": "I'll keep you in the loop",
+    "meaning_zh": "有最新消息我會隨時讓你知情／同步給你",
+    "chinglish": "I will tell you all the new updates",
+    "tip": "keep-you in-the loop",
+    "example": "I'm waiting on the vendor's quote, and I'll keep you in the loop.",
+    "example_zh": "我正在等廠商報價，有進度會隨時同步給你。"
+  },
+  {
+    "id": "hf_28",
+    "category": "職場溝通 Workplace",
+    "topic": "economics",
+    "phrase": "Can we touch base later today?",
+    "meaning_zh": "我們今天晚點能快速對一下進度嗎？",
+    "chinglish": "Can we have a short meeting later?",
+    "tip": "touch base la-der today",
+    "example": "Hey, do you have 5 minutes to touch base before the client call?",
+    "example_zh": "嗨，客戶會議前你有 5 分鐘快速對一下進度嗎？"
+  },
+  {
+    "id": "hf_29",
+    "category": "職場溝通 Workplace",
+    "topic": "tech",
+    "phrase": "That's a fair point",
+    "meaning_zh": "你說得很有道理（職場反駁前先肯定的高情商句！）",
+    "chinglish": "Your idea is reasonable",
+    "tip": "that-sa fair point",
+    "example": "That's a fair point—let's weigh the timeline risk before deciding.",
+    "example_zh": "你說得很有道理，我們決定前先評估一下時程風險。"
+  },
+  {
+    "id": "hf_30",
+    "category": "職場溝通 Workplace",
+    "topic": "tech",
+    "phrase": "Walk me through your thinking",
+    "meaning_zh": "帶我走一遍你的思考脈絡／方案細節",
+    "chinglish": "Please explain your idea step by step",
+    "tip": "walk-me through yer thinking",
+    "example": "Could you walk me through the key takeaways from this slide?",
+    "example_zh": "可以帶我看一下這頁簡報的核心重點嗎？"
+  },
+  {
+    "id": "hf_31",
+    "category": "雅思觀點 IELTS & Opinions",
+    "topic": "science",
+    "phrase": "It's a double-edged sword",
+    "meaning_zh": "這是一把雙面刃（雅思 Part 3 討論科技/社群滿分句）",
+    "chinglish": "It has both good side and bad side",
+    "tip": "du-bble-edged sword（w 不發音）",
+    "example": "Social media is a double-edged sword—it connects people, yet it fuels anxiety.",
+    "example_zh": "社群媒體是把雙面刃，既連結人群也助長焦慮。"
+  },
+  {
+    "id": "hf_32",
+    "category": "雅思觀點 IELTS & Opinions",
+    "topic": "science",
+    "phrase": "Off the top of my head",
+    "meaning_zh": "憑我當下直覺想到的、一時之間想到的是…（爭取思考時間神句！）",
+    "chinglish": "What I can think right now is",
+    "tip": "off-the to-pov my head",
+    "example": "Off the top of my head, I'd say public transport has improved the most.",
+    "example_zh": "憑直覺想到的話，我覺得大眾運輸進步最多。"
+  },
+  {
+    "id": "hf_33",
+    "category": "雅思觀點 IELTS & Opinions",
+    "topic": "science",
+    "phrase": "It boils down to",
+    "meaning_zh": "歸根究柢就是、說穿了取決於…",
+    "chinglish": "The most important reason is",
+    "tip": "boil-zdown ta",
+    "example": "At the end of the day, learning a language boils down to daily consistency.",
+    "example_zh": "說到底，學語言歸根究柢就是靠每天持之以恆。"
+  },
+  {
+    "id": "hf_34",
+    "category": "雅思觀點 IELTS & Opinions",
+    "topic": "science",
+    "phrase": "From my perspective",
+    "meaning_zh": "從我的角度來看（比 I think 更具成熟觀點感）",
+    "chinglish": "In my think / I think that",
+    "tip": "from my per-SPEC-tive",
+    "example": "From my perspective, hands-on experience outweighs textbook theory.",
+    "example_zh": "從我的角度看，實戰經驗比課本理論更有分量。"
+  },
+  {
+    "id": "hf_35",
+    "category": "雅思觀點 IELTS & Opinions",
+    "topic": "travel",
+    "phrase": "A breath of fresh air",
+    "meaning_zh": "耳目一新、令人精神一振的新氣象",
+    "chinglish": "Something very new and refreshing",
+    "tip": "a brea-thov fresh air",
+    "example": "Moving from a noisy downtown to a quiet suburb was a breath of fresh air.",
+    "example_zh": "從喧鬧市中心搬到安靜郊區，真是耳目一新。"
+  },
+  {
+    "id": "hf_36",
+    "category": "雅思觀點 IELTS & Opinions",
+    "topic": "economics",
+    "phrase": "The pros far outweigh the cons",
+    "meaning_zh": "利遠大於弊（雅思與商業評估高分句）",
+    "chinglish": "The good points are much more than bad points",
+    "tip": "far out-WEIGH the cons",
+    "example": "When it comes to hybrid work, I believe the pros far outweigh the cons.",
+    "example_zh": "談到混合辦公，我相信利遠大於弊。"
   }
 ];
 
@@ -196,6 +633,13 @@ window.SHADOWFLOW_SEED_LESSONS = [
         "example_en": "After a good coffee and a walk, I'm back to full-on energy.",
         "example_zh": "喝杯好咖啡再散個步，我又回到活力滿滿的狀態了。"
       }
+    ],
+    "module": "vlog_basic",
+    "creator": "Michelle Choi",
+    "tags": [
+      "居家",
+      "日常",
+      "閒聊"
     ]
   },
   {
@@ -340,6 +784,13 @@ window.SHADOWFLOW_SEED_LESSONS = [
         "example_en": "I totally lost track of time while chatting at the café.",
         "example_zh": "在咖啡廳聊太開心，我完全忘了時間。"
       }
+    ],
+    "module": "vlog_adv",
+    "creator": "Vogue",
+    "tags": [
+      "雙人對談",
+      "人際社交",
+      "生活方式"
     ]
   },
   {
@@ -484,6 +935,13 @@ window.SHADOWFLOW_SEED_LESSONS = [
         "example_en": "When you shadow native vlogs every day, you start picking up their rhythm subconsciously.",
         "example_zh": "每天跟讀母語者 Vlog，你會在不知不覺中吸收他們的語調節奏。"
       }
+    ],
+    "module": "vlog_adv",
+    "creator": "Sadie Aldis",
+    "tags": [
+      "心態",
+      "人際社交",
+      "自我成長"
     ]
   },
   {
@@ -628,6 +1086,13 @@ window.SHADOWFLOW_SEED_LESSONS = [
         "example_en": "The hotel is super convenient—the MRT station is just a couple blocks away.",
         "example_zh": "這間飯店超方便，捷運站就在幾條街外。"
       }
+    ],
+    "module": "vlog_basic",
+    "creator": "Mark Wiens",
+    "tags": [
+      "美食",
+      "出行",
+      "日常"
     ]
   },
   {
@@ -763,6 +1228,13 @@ window.SHADOWFLOW_SEED_LESSONS = [
         "example_en": "Don't stress—we'll figure out the train transfer once we land.",
         "example_zh": "別緊張，等我們降落再搞定轉車就好。"
       }
+    ],
+    "module": "vlog_basic",
+    "creator": "Yes Theory",
+    "tags": [
+      "出行",
+      "社交",
+      "閒聊"
     ]
   },
   {
@@ -906,6 +1378,457 @@ window.SHADOWFLOW_SEED_LESSONS = [
         "connected_speech": "FLUC-tu-ates（重音在第一音節）",
         "example_en": "My work schedule fluctuates a lot, so 10-minute mobile sessions work best for me.",
         "example_zh": "我的工作時間很不固定，所以每次 10 分鐘的手機微學習最適合我。"
+      }
+    ],
+    "module": "vlog_adv",
+    "creator": "Matt D'Avella",
+    "tags": [
+      "居家作息",
+      "自我成長",
+      "工作"
+    ]
+  },
+  {
+    "youtube_id": "lGvxmN5LkbA",
+    "title": "My Daily Routine Living Alone — 獨居高自律日常與心態獨白",
+    "channel": "Lana Blakely",
+    "creator": "Lana Blakely",
+    "topic": "daily",
+    "module": "vlog_adv",
+    "format": "vlog",
+    "stars": 2,
+    "subtopic": "居家作息",
+    "tags": [
+      "居家作息",
+      "心態",
+      "自我成長"
+    ],
+    "difficulty": "B2",
+    "duration_sec": 62,
+    "start_sec": 22.0,
+    "end_sec": 88.0,
+    "summary_zh": "極受歡迎的質感生活博主 Lana Blakely 用冷靜優雅的語調，聊自己每天睡前如何檢視一天的充實感、早晨喝咖啡的小儀式，以及風雨無阻日走一萬步的習慣。",
+    "why_authentic": "學到超有質感的日常自述句型（differs from day to day / energy-wise / getting in 10,000 steps / regardless of mood and weather），講話瞬間變高級！",
+    "gist_questions": [
+      {
+        "question": "Lana 說她每天的最終目標（goal of each day）是什麼？",
+        "options": [
+          "晚上上床睡覺時，對過去 16 小時的度過方式感到滿意踏實",
+          "每天一定要完成十件工作待辦",
+          "早上喝三杯濃縮咖啡提神"
+        ],
+        "answer_index": 0,
+        "explanation": "她開頭說 my goal of each day is to go to bed at night and feel good about how I've spent the last 16 hours。"
+      },
+      {
+        "question": "自從獨居以來，她最引以為傲、養成得最好的習慣是什麼？",
+        "options": [
+          "每天自己做豐盛早午餐",
+          "不管心情和天氣如何，每天散步累積走一萬到一萬二千步",
+          "每天早上五點起床冥想"
+        ],
+        "answer_index": 1,
+        "explanation": "她說 the best habit that I've developed since living alone is walking a lot... getting in around 10 to 12,000 steps a day regardless of mood and weather。"
+      }
+    ],
+    "output_prompt": {
+      "scenario_zh": "跟外國朋友聊一個你目前很自豪、正在維持的生活好習慣（1～2 句自然英文）。",
+      "target_chunks": [
+        "differs from day to day",
+        "regardless of",
+        "getting in"
+      ],
+      "sample_native_answer": "My morning routine differs from day to day, but I've been getting in at least a 20-minute walk regardless of the weather, and I'm really proud of that."
+    },
+    "lines": [
+      {
+        "seq": 0,
+        "start_sec": 22.16,
+        "end_sec": 31.76,
+        "text_en": "My goal of each day is to go to bed at night and feel good about how I've spent the last 16 hours.",
+        "text_zh": "我每天的目標，就是晚上躺上床時，對自己過去 16 小時的度過方式感到踏實滿意。",
+        "phonetic_tip": "goal of each 連讀 go-lo-veach；feel good about 連讀 feel goo-da-bout。",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 1,
+        "start_sec": 29.84,
+        "end_sec": 45.84,
+        "text_en": "What I need in order to get there differs from day to day.",
+        "text_zh": "為了達到那種狀態所需要的事，每天都不盡相同。",
+        "phonetic_tip": "in order to 弱讀 i-nor-der-ta；differs from day to day 節奏平穩自然。",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 2,
+        "start_sec": 47.6,
+        "end_sec": 59.84,
+        "text_en": "Not sure if my weak coffee does anything for me energy-wise, but I don't really care—I just like having it as part of my morning, and it tastes good.",
+        "text_zh": "不太確定我泡的淡咖啡在提神方面有沒有用，但我其實不在乎——我只是喜歡把它當作早晨儀式的一部分，而且它很好喝。",
+        "phonetic_tip": "Not sure if 省略主詞 I'm 超口語；energy-wise 是超道地的「就精力而言」。",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 3,
+        "start_sec": 64.32,
+        "end_sec": 74.32,
+        "text_en": "The best habit that I've developed since living alone is walking a lot, preferably in the morning, which is why I tend to have a light breakfast nowadays.",
+        "text_zh": "獨居以來我養成最棒的習慣就是大量散步，最好是在早上，這也是為什麼我現在傾向吃得清淡簡單。",
+        "phonetic_tip": "walking a lot 連讀 wal-king-a-lot；tend to 弱讀 ten-ta。",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 4,
+        "start_sec": 74.32,
+        "end_sec": 87.84,
+        "text_en": "I've been getting in around 10 to 12,000 steps a day regardless of mood and weather, with some rest days of course, and I'm proud of that.",
+        "text_zh": "我最近不管心情和天氣如何，每天都會走滿大約一萬到一萬二千步——當然還是會有休息日——我很為這點感到驕傲。",
+        "phonetic_tip": "getting in around 連讀 ge-dding-i-na-round；proud of that 連讀 prou-dov that。",
+        "is_key_sentence": 1
+      }
+    ],
+    "chunks": [
+      {
+        "line_seq": 1,
+        "phrase": "differs from day to day",
+        "meaning_zh": "每天都不太一樣、視當天情況而定",
+        "chinglish_contrast": "every day is different",
+        "register_tag": "Neutral",
+        "connected_speech": "DI-ffers from day-ta-day",
+        "example_en": "My workload differs from day to day, so I keep my evenings flexible.",
+        "example_zh": "我每天的工作量不太一樣，所以晚上行程我都保持彈性。"
+      },
+      {
+        "line_seq": 2,
+        "phrase": "energy-wise",
+        "meaning_zh": "就精力／提神方面來說（-wise 萬用字尾：time-wise / budget-wise）",
+        "chinglish_contrast": "in the aspect of energy",
+        "register_tag": "Casual",
+        "connected_speech": "E-ner-gy-wise（超道地母語者口頭禪）",
+        "example_en": "Time-wise, it's way easier to practice 10 minutes on my phone during lunch.",
+        "example_zh": "就時間來說，午休用手機練 10 分鐘輕鬆多了。"
+      },
+      {
+        "line_seq": 4,
+        "phrase": "getting in",
+        "meaning_zh": "抽空完成、累積做到（運動/步數/練習量）",
+        "chinglish_contrast": "finishing / doing enough",
+        "register_tag": "Casual",
+        "connected_speech": "ge-dding-in（t 閃音化連到 in）",
+        "example_en": "Even on busy days, I try to get in at least one shadowing lesson.",
+        "example_zh": "就算再忙，我也會設法擠出時間完成至少一堂跟讀課。"
+      },
+      {
+        "line_seq": 4,
+        "phrase": "regardless of",
+        "meaning_zh": "不管、無論（天氣/心情/結果）",
+        "chinglish_contrast": "no matter what is",
+        "register_tag": "Neutral",
+        "connected_speech": "re-GARD-le-sov（s 連到 of）",
+        "example_en": "She shows up with a positive attitude regardless of how tough the week is.",
+        "example_zh": "無論這週有多辛苦，她總是帶著正向態度出現。"
+      }
+    ]
+  },
+  {
+    "youtube_id": "R1vskiVDwl4",
+    "title": "10 Ways to Have a Better Conversation — 職場破冰、開會與避免溝通踩雷",
+    "channel": "TED (Celeste Headlee)",
+    "creator": "Celeste Headlee",
+    "topic": "interviews",
+    "module": "workplace",
+    "format": "ted",
+    "stars": 2,
+    "subtopic": "會議溝通",
+    "tags": [
+      "會議溝通",
+      "客戶與對談",
+      "職涯簡報"
+    ],
+    "difficulty": "B2",
+    "duration_sec": 62,
+    "start_sec": 12.8,
+    "end_sec": 75.0,
+    "summary_zh": "資深廣播主持人 Celeste Headlee 用幽默犀利的簡報開場，拆解現代人在職場與日常對話中為何越來越容易聊僵，教你怎麼優雅開啟高質感對話。",
+    "why_authentic": "學到外商簡報與開會控場必備道地表達（a show of hands / stick to / devolve into an argument / trivial issues），口語又有說服力！",
+    "gist_questions": [
+      {
+        "question": "講者說過去想要維持一場「有禮貌的寒暄（polite conversation）」，傳統建議只要聊哪兩個安全話題？",
+        "options": [
+          "天氣與健康（stick to the weather and your health）",
+          "工作薪水與房地產",
+          "政治與宗教"
+        ],
+        "answer_index": 0,
+        "explanation": "她幽默引用《窈窕淑女》名言：Stick to the weather and your health——但現在連這兩個都可能聊出火藥味！"
+      },
+      {
+        "question": "根據 Pew Research 針對一萬名美國成人的調查，講者指出當今社會面臨什麼現象？",
+        "options": [
+          "大家越來越喜歡面對面聊天",
+          "我們比歷史上任何時期都更加兩極化與分裂（more polarized and divided）",
+          "人們不再使用社群媒體"
+        ],
+        "answer_index": 1,
+        "explanation": "她總結 we are more polarized, we are more divided, than we ever have been in history。"
+      }
+    ],
+    "output_prompt": {
+      "scenario_zh": "在跨部門會議中，大家開始偏題爭論細節，試著用 1～2 句專業又溫和的英文把討論拉回正軌。",
+      "target_chunks": [
+        "stick to",
+        "devolve into",
+        "trivial"
+      ],
+      "sample_native_answer": "Let's make sure this doesn't devolve into an argument over trivial details—let's stick to our core launch goals for today."
+    },
+    "lines": [
+      {
+        "seq": 0,
+        "start_sec": 12.83,
+        "end_sec": 23.26,
+        "text_en": "All right, I want to see a show of hands: how many of you have unfriended someone on Facebook because they said something offensive about politics or religion, childcare, food?",
+        "text_zh": "好，我想請大家舉手示意一下：你們當中有多少人曾經在臉書上把某人刪好友，只因為對方對政治、宗教、育兒或飲食講了些冒犯的話？",
+        "phonetic_tip": "want to 弱讀 wanna；show of hands 連讀 sho-wov hands（簡報互動開場神句！）。",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 1,
+        "start_sec": 25.23,
+        "end_sec": 30.36,
+        "text_en": "And how many of you know at least one person that you avoid because you just don't want to talk to them?",
+        "text_zh": "又有多少人至少認識一個你刻意避開的人，只因為你根本不想跟他說話？",
+        "phonetic_tip": "at least 連讀 t 吞音；talk to them 弱讀 talk-ta-them。",
+        "is_key_sentence": 0
+      },
+      {
+        "seq": 2,
+        "start_sec": 32.96,
+        "end_sec": 41.26,
+        "text_en": "You know, it used to be that in order to have a polite conversation, we just had to follow the advice of Henry Higgins: Stick to the weather and your health.",
+        "text_zh": "你知道嗎，以前想要來場有禮貌的寒暄，只要照著亨利・希金斯的建議就好：話題只談天氣和健康。",
+        "phonetic_tip": "used to be 連讀 you-sta-be；Stick to 連讀 stick-ta（職場控場超高頻動詞片語）。",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 3,
+        "start_sec": 41.26,
+        "end_sec": 47.3,
+        "text_en": "But these days, with climate change and anti-vaxxing, those subjects are not safe either.",
+        "text_zh": "但如今有了氣候變遷和反疫苗爭議，連那些話題也都不安全了。",
+        "phonetic_tip": "these days 是超自然的「現今/近來」；not safe either 語氣帶點幽默無奈。",
+        "is_key_sentence": 0
+      },
+      {
+        "seq": 4,
+        "start_sec": 50.53,
+        "end_sec": 64.93,
+        "text_en": "This world in which every conversation has the potential to devolve into an argument, and where even the most trivial of issues have someone fighting both passionately for it and against it, it's not normal.",
+        "text_zh": "在這個每場對話都可能演變成爭執、連最微不足道的小事都有人激烈正反交鋒的世界裡，這其實並不正常。",
+        "phonetic_tip": "devolve into 連讀 de-vol-vin-to；for it and against it 節奏對比鮮明。",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 5,
+        "start_sec": 64.96,
+        "end_sec": 74.93,
+        "text_en": "Pew Research did a study of 10,000 American adults, and they found that at this moment, we are more polarized, we are more divided, than we ever have been in history.",
+        "text_zh": "皮尤研究中心調查了一萬名美國成人，發現此刻的我們比歷史上任何時期都更加兩極化、更加分裂。",
+        "phonetic_tip": "did a study of 連讀 di-da study-ov；重音有力踩在 polarized 與 divided。",
+        "is_key_sentence": 1
+      }
+    ],
+    "chunks": [
+      {
+        "line_seq": 0,
+        "phrase": "a show of hands",
+        "meaning_zh": "舉手示意、現場小調查（英文簡報與工作坊必備互動句）",
+        "chinglish_contrast": "please raise your hands if you...",
+        "register_tag": "Business",
+        "connected_speech": "a sho-wov hands",
+        "example_en": "Quick show of hands—who here has already tried the new workflow?",
+        "example_zh": "快速舉個手——在場有誰已經試過新流程了？"
+      },
+      {
+        "line_seq": 2,
+        "phrase": "stick to",
+        "meaning_zh": "堅持只談、緊扣（議程/計畫/預算）不偏題",
+        "chinglish_contrast": "keep following / don't leave",
+        "register_tag": "Business",
+        "connected_speech": "stick-ta（k 輕爆破接 ta）",
+        "example_en": "We only have 15 minutes left, so let's stick to the key decisions.",
+        "example_zh": "我們只剩 15 分鐘，所以請緊扣關鍵決策就好。"
+      },
+      {
+        "line_seq": 4,
+        "phrase": "devolve into",
+        "meaning_zh": "（討論/場面）逐漸演變、惡化成…",
+        "chinglish_contrast": "become a bad argument",
+        "register_tag": "Business",
+        "connected_speech": "de-VOL-vin-to",
+        "example_en": "Without a clear agenda, meetings easily devolve into endless tangents.",
+        "example_zh": "沒有清楚的議程，會議很容易演變成無止盡的離題。"
+      },
+      {
+        "line_seq": 4,
+        "phrase": "the most trivial of issues",
+        "meaning_zh": "最微不足道、雞毛蒜皮的小問題",
+        "chinglish_contrast": "very small and unimportant problems",
+        "register_tag": "Business",
+        "connected_speech": "TRI-vi-al-ov issues",
+        "example_en": "Let's not spend half the call debating trivial formatting issues.",
+        "example_zh": "別把一半會議時間花在爭論微不足道的排版細節上。"
+      }
+    ]
+  },
+  {
+    "youtube_id": "YWqU_QwCYCQ",
+    "title": "IELTS Speaking Band 9 Mock Test — 雅思 Part 1 旅遊高分滿分實戰跟讀",
+    "channel": "IELTS Advantage",
+    "creator": "IELTS Advantage",
+    "topic": "travel",
+    "module": "ielts_ted",
+    "format": "ted",
+    "stars": 2,
+    "subtopic": "IELTS Part 1",
+    "tags": [
+      "IELTS Part 1",
+      "文化旅遊",
+      "高分口說"
+    ],
+    "difficulty": "B2-C1",
+    "duration_sec": 68,
+    "start_sec": 0.0,
+    "end_sec": 70.0,
+    "summary_zh": "真實雅思口說 Band 9 滿分模擬考官對談！示範被問到旅遊題時，如何不背稿卻能用自然精準的語塊延伸回答，輕鬆展現高分流暢度與詞彙力。",
+    "why_authentic": "學到考官最愛聽的滿分自然連接與高分詞彙（to be specific / something for everyone / although it has its perks / get away / city break vs. beach holiday）！",
+    "gist_questions": [
+      {
+        "question": "考生上次去哪裡旅遊？她為什麼很喜歡這個國家？",
+        "options": [
+          "泰國（具體來說是曼谷），既有大城市也有鄰近大自然，美食與人情味兼備且老少咸宜",
+          "日本東京，因為購物中心很多",
+          "義大利羅馬，因為古蹟非常壯觀"
+        ],
+        "answer_index": 0,
+        "explanation": "她先說 Thailand, Bangkok to be specific，接著自然延伸到近郊大自然、美食、多元文化與 something for everyone。"
+      },
+      {
+        "question": "在「城市輕旅行（city break）」和「海島度假（beach holiday）」之間，她選哪一個？為什麼？",
+        "options": [
+          "城市輕旅行，因為喜歡逛博物館",
+          "海島度假，因為自己在城市長大，雖然城市有它的好處，但想放空散心時更嚮往大自然",
+          "兩者都不喜歡，比較喜歡待在家"
+        ],
+        "answer_index": 1,
+        "explanation": "滿分讓步句型：I grew up in a city, and although it has its perks, I feel like sometimes it can be too much. So when I like to get away... a beach holiday。"
+      }
+    ],
+    "output_prompt": {
+      "scenario_zh": "雅思 Part 1 模擬題：Would you prefer a city break or a beach holiday? 試著用「先讓步（although it has its perks）再給立場」的結構回答 2 句！",
+      "target_chunks": [
+        "to be specific",
+        "has its perks",
+        "get away"
+      ],
+      "sample_native_answer": "Definitely a beach holiday—Okinawa, to be specific. Although a city break has its perks, when I really want to get away from work, nothing beats the ocean."
+    },
+    "lines": [
+      {
+        "seq": 0,
+        "start_sec": 0.0,
+        "end_sec": 9.0,
+        "text_en": "Let's talk about travel. Tell me about the last place that you went to. The last place that I traveled to was Thailand—Bangkok, to be specific.",
+        "text_zh": "我們來聊聊旅遊吧。跟我說說你上次去的地方。我上次去旅遊的地方是泰國——具體來說是曼谷。",
+        "phonetic_tip": "talk about 連讀 tal-ka-bout；to be specific 語氣自然補充細節（雅思拉高精準度神招！）。",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 1,
+        "start_sec": 9.0,
+        "end_sec": 21.76,
+        "text_en": "Big city, but also has places that are close by that you can travel to that are not cities—it's more countryside or nature, like Krabi.",
+        "text_zh": "既是座大城市，附近也有很多非都會區的地方可以去——比較偏向鄉村或大自然，像是喀比。",
+        "phonetic_tip": "close by（就在附近）比 near 更有道地語感；that are 弱讀 tha-der。",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 2,
+        "start_sec": 21.76,
+        "end_sec": 33.84,
+        "text_en": "One of my favorite countries in the world. It has the best food, the best people, quite multicultural, and just fun experiences.",
+        "text_zh": "這是我全世界最喜歡的國家之一。有最棒的美食、最棒的人、非常多元文化，而且處處都是有趣的體驗。",
+        "phonetic_tip": "One of my 弱讀 wu-nov my；quite multicultural 語氣從容不誇張。",
+        "is_key_sentence": 0
+      },
+      {
+        "seq": 3,
+        "start_sec": 33.84,
+        "end_sec": 46.48,
+        "text_en": "It has something for everyone, whether you're a man, woman, old, young—you can find something to do in a city like Bangkok or in a country like Thailand.",
+        "text_zh": "那裡每個人都能找到適合自己的樂趣，無論男女老少，在曼谷或泰國都能找到好玩的事。",
+        "phonetic_tip": "something for everyone 連讀 something-fe-reveryone（介紹景點滿分必備語塊！）。",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 4,
+        "start_sec": 43.72,
+        "end_sec": 56.52,
+        "text_en": "So, would you prefer a city break or a beach holiday? Definitely a beach holiday because I grew up in a city, and although it has its perks,",
+        "text_zh": "那你比較喜歡城市輕旅行還是海灘度假？絕對是海灘度假，因為我從小在城市長大，雖然城市有它的好處，",
+        "phonetic_tip": "grew up in a 連讀 gru-wu-pi-na；although it has its perks 滿分讓步句型！",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 5,
+        "start_sec": 55.24,
+        "end_sec": 68.5,
+        "text_en": "I feel like sometimes it can be too much. So when I like to get away, it's definitely to something that's more nature, and hence a beach holiday.",
+        "text_zh": "但我覺得有時候步調太過壓迫。所以當我想出門散心遠離塵囂時，絕對會選更貼近自然的地方，因此會選海灘度假。",
+        "phonetic_tip": "get away 連讀 ge-da-way（旅遊「出門散心/暫離日常」超道地動詞片語！）。",
+        "is_key_sentence": 1
+      }
+    ],
+    "chunks": [
+      {
+        "line_seq": 0,
+        "phrase": "to be specific",
+        "meaning_zh": "具體來說、更確切地講（回答問題先給大方向再縮小的神級語塊）",
+        "chinglish_contrast": "more clearly speaking",
+        "register_tag": "IELTS Band 8+",
+        "connected_speech": "ta-be spe-CI-fic",
+        "example_en": "I live in northern Taiwan—Taipei, to be specific.",
+        "example_zh": "我住在台灣北部——具體來說是台北。"
+      },
+      {
+        "line_seq": 3,
+        "phrase": "something for everyone",
+        "meaning_zh": "老少咸宜、每個人都能找到自己喜歡的東西",
+        "chinglish_contrast": "every kind of people can find things they like",
+        "register_tag": "IELTS Band 8+",
+        "connected_speech": "something-fe-reveryone",
+        "example_en": "Taiwanese night markets really have something for everyone, from savory snacks to desserts.",
+        "example_zh": "台灣夜市從鹹食到甜點應有盡有，每個人都能找到喜歡的。"
+      },
+      {
+        "line_seq": 4,
+        "phrase": "although it has its perks",
+        "meaning_zh": "雖然它有它的好處／優勢（雅思 Part 1-3 展現辯證思維必背！）",
+        "chinglish_contrast": "even though it has some advantages",
+        "register_tag": "IELTS Band 9",
+        "connected_speech": "although it ha-zits perks",
+        "example_en": "Although working from home has its perks, I still enjoy meeting teammates in person.",
+        "example_zh": "雖然居家辦公有它的好處，但我還是喜歡和團隊面對面交流。"
+      },
+      {
+        "line_seq": 5,
+        "phrase": "get away",
+        "meaning_zh": "出門度假散心、暫時遠離日常壓力",
+        "chinglish_contrast": "go on vacation to leave my city",
+        "register_tag": "Casual",
+        "connected_speech": "ge-da-way（t 閃音化為 d 連到 away）",
+        "example_en": "We're hoping to get away for a long weekend next month.",
+        "example_zh": "我們打算下個月趁連假出門散散心。"
       }
     ]
   },
@@ -1077,9 +2000,16 @@ window.SHADOWFLOW_SEED_LESSONS = [
         "example_zh": "你敢信已經十二月了嗎？今年過得真快。"
       }
     ],
+    "module": "ielts_ted",
     "format": "ted",
     "stars": 1,
-    "subtopic": "生活習慣"
+    "subtopic": "IELTS Part 2",
+    "creator": "Matt Cutts",
+    "tags": [
+      "IELTS Part 2",
+      "生活習慣",
+      "自我成長"
+    ]
   },
   {
     "youtube_id": "kYXiegTXsEs",
@@ -1249,9 +2179,15 @@ window.SHADOWFLOW_SEED_LESSONS = [
         "example_zh": "別擔心，轉角不遠就有一家超讚的在地拉麵店。"
       }
     ],
+    "module": "ielts_ted",
     "format": "ted",
     "stars": 2,
-    "subtopic": "深度旅遊"
+    "subtopic": "IELTS Part 3",
+    "creator": "Rick Steves",
+    "tags": [
+      "IELTS Part 3",
+      "文化旅遊"
+    ]
   },
   {
     "youtube_id": "p7HKvqRI_Bo",
@@ -1411,9 +2347,15 @@ window.SHADOWFLOW_SEED_LESSONS = [
         "example_zh": "我們組建了一整個團隊，專門優化手機端的新手體驗。"
       }
     ],
+    "module": "workplace",
     "format": "ted",
     "stars": 2,
-    "subtopic": "商業金融"
+    "subtopic": "金融商業",
+    "creator": "TED-Ed Business",
+    "tags": [
+      "金融商業",
+      "職涯簡報"
+    ]
   },
   {
     "youtube_id": "gedoSfZvBgE",
@@ -1573,9 +2515,15 @@ window.SHADOWFLOW_SEED_LESSONS = [
         "example_zh": "以為上線就結束了嗎？慢著，我們還沒測手機版呢。"
       }
     ],
+    "module": "ielts_ted",
     "format": "ted",
     "stars": 2,
-    "subtopic": "科普健康"
+    "subtopic": "IELTS Part 3",
+    "creator": "TED-Ed Science",
+    "tags": [
+      "IELTS Part 3",
+      "科普健康"
+    ]
   },
   {
     "youtube_id": "jnPfz0WXLIM",
@@ -1726,9 +2674,16 @@ window.SHADOWFLOW_SEED_LESSONS = [
         "example_zh": "快速對一下進度——我們第三季時程目前到哪裡了？"
       }
     ],
+    "module": "workplace",
     "format": "ted",
     "stars": 3,
-    "subtopic": "科技 AI"
+    "subtopic": "科技 AI",
+    "creator": "TED Tech & AI",
+    "tags": [
+      "科技 AI",
+      "專案協作",
+      "客戶與對談"
+    ]
   },
   {
     "youtube_id": "arj7oStGLkU",
@@ -1889,8 +2844,14 @@ window.SHADOWFLOW_SEED_LESSONS = [
         "example_zh": "上線前跳過品質檢查絕對行不通。"
       }
     ],
+    "module": "ielts_ted",
     "format": "ted",
     "stars": 2,
-    "subtopic": "幽默敘事"
+    "subtopic": "IELTS Part 2",
+    "creator": "Tim Urban",
+    "tags": [
+      "IELTS Part 2",
+      "幽默敘事"
+    ]
   }
 ];
