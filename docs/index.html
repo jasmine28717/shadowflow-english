@@ -224,142 +224,111 @@
           </details>
         </section>
 
-        <!-- TAB 3: SHADOWING STUDIO -->
+        <!-- TAB 3: UNIFIED MINIMALIST SHADOWING STUDIO -->
         <section id="tab-studio" class="tab-view">
           <div id="studioEmpty" class="empty-state hidden">
-            <p>請先從「今日學習」或「探索」選擇一堂影片課程開始跟讀！</p>
+            <p>請先從「首頁」或「探索」選擇一堂影片課程開始跟讀！</p>
             <button class="primary-btn" id="goSelectLessonBtn">挑選課程</button>
           </div>
 
           <div id="studioWorkspace" class="studio-layout">
+            <!-- Left / Sticky Top: Video + Compact Controls -->
             <div class="studio-media-col">
               <div class="studio-topbar">
-                <span class="topic-chip" id="studioTopicChip">主題</span>
+                <button class="ghost-btn sm" id="btnBackExplore">← 片單</button>
+                <span class="topic-chip" id="studioTopicChip">博主</span>
                 <span class="diff-chip" id="studioDiffChip">B2</span>
-                <span class="mastery-chip" id="studioMasteryChip">尚未開始</span>
+                <span class="mastery-chip" id="studioMasteryChip" style="margin-left:auto;">未開始</span>
               </div>
               <h2 class="studio-title" id="studioTitle">課程標題</h2>
 
               <div class="video-frame-wrap">
                 <div id="ytPlayerContainer"></div>
-                <div id="blindOverlay" class="blind-overlay hidden">
-                  <div class="blind-badge">🙈 Stage 1 盲聽模式</div>
-                  <p>先別看字幕！專心聽講者語氣、重音與大意</p>
-                  <button class="primary-btn sm" id="blindPlayBtn">▶ 播放本段精華</button>
-                </div>
               </div>
 
-              <div class="stage-stepper" id="stageStepper">
-                <button class="stage-pill active" data-stage="1"><span>1</span> 盲聽</button>
-                <button class="stage-pill" data-stage="2"><span>2</span> 解構</button>
-                <button class="stage-pill" data-stage="3"><span>3</span> 跟讀</button>
-                <button class="stage-pill" data-stage="4"><span>4</span> 輸出</button>
-              </div>
-
+              <!-- Ultra-Clean Compact Control Bar -->
               <div class="control-dock" id="shadowControlDock">
                 <div class="dock-row">
-                  <button class="ctrl-btn" id="btnPrevLine">⏮ 上句</button>
+                  <button class="ctrl-btn" id="btnPrevLine" title="上一句">⏮</button>
                   <button class="ctrl-btn primary-soft" id="btnPlayToggle">▶ 播放</button>
-                  <button class="ctrl-btn" id="btnNextLine">下句 ⏭</button>
-                  <button class="ctrl-btn" id="btnLoopToggle">🔁 循環:關</button>
-                  <button class="ctrl-btn" id="btnSpeedCycle">⚡ 1.0x</button>
+                  <button class="ctrl-btn" id="btnNextLine" title="下一句">⏭</button>
+                  <button class="ctrl-btn" id="btnLoopToggle" title="單句循環">🔁 循環</button>
+                  <button class="ctrl-btn" id="btnSpeedCycle" title="切換語速">1.0x</button>
                 </div>
-                <div class="dock-row record-row">
+                <div class="dock-action-row">
                   <button class="rec-btn" id="btnRecordShadow">
                     <span class="rec-dot"></span>
-                    <span id="recBtnLabel">🎙️ 錄音跟讀＋評分</span>
+                    <span id="recBtnLabel">🎙️ 跟讀當前句</span>
                   </button>
-                  <button class="ctrl-btn" id="btnCompareAudio" disabled>🎧 原音 vs 己音</button>
+                  <button class="ctrl-btn hidden" id="btnCompareAudio">🎧 原音 vs 己音</button>
                 </div>
                 <div id="recordingPanel" class="recording-panel hidden">
-                  <canvas id="waveCanvas" width="320" height="44"></canvas>
+                  <canvas id="waveCanvas" width="320" height="40"></canvas>
                   <div class="stt-live" id="sttLiveText">正在聆聽你的跟讀…</div>
                 </div>
                 <div id="shadowResultBox" class="shadow-result hidden"></div>
               </div>
             </div>
 
+            <!-- Right / Scrollable Column: Just 2 Clean Underline Tabs -->
             <div class="studio-study-col">
-              <!-- STAGE 1 -->
-              <div id="stagePanel-1" class="stage-panel">
-                <div class="panel-card">
-                  <div class="panel-kicker">STAGE 1 · 盲聽抓大意</div>
-                  <h3>先聽懂 70% 的核心意思，再看字幕！</h3>
-                  <p class="muted" id="studioWhyAuthentic"></p>
-                  <div class="blind-actions">
-                    <button class="primary-btn" id="btnBlindPlayNormal">▶ 1.0x 盲聽全段</button>
-                    <button class="ghost-btn" id="btnBlindPlaySlow">🐢 0.85x 慢速盲聽</button>
+              <div class="review-subtabs" id="studioSubtabs" style="margin-bottom:12px;">
+                <button class="subtab-btn active" data-stab="lyrics">📜 逐句跟讀</button>
+                <button class="subtab-btn" data-stab="practice">✨ 語塊與小測驗</button>
+              </div>
+
+              <!-- SUBTAB A: Unified Spotify-Lyrics Shadowing View -->
+              <div id="studioTab-lyrics" class="studio-subpanel">
+                <div class="sub-mode-bar">
+                  <div class="sub-mode-pills" id="subModePills">
+                    <button class="sm-pill" data-submode="blind">🙈 盲聽</button>
+                    <button class="sm-pill active" data-submode="bilingual">中英</button>
+                    <button class="sm-pill" data-submode="en">純英</button>
+                    <button class="sm-pill" data-submode="cloze">🎯 挖空</button>
+                  </div>
+                  <span class="muted" id="studioProgressLbl" style="font-size:12px; margin:0;">0 / 0 句</span>
+                </div>
+
+                <div id="blindModeCard" class="blind-clean-card hidden">
+                  <div style="font-size:30px;">🙈</div>
+                  <h3>盲聽模式</h3>
+                  <p class="muted" id="studioWhyAuthentic">先不看字幕，專心感受講者的語調、重音與連音節奏。</p>
+                  <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:12px;">
+                    <button class="primary-btn sm" id="btnBlindPlayNormal">▶ 1.0x 聽全段</button>
+                    <button class="ghost-btn sm" id="btnBlindPlaySlow">🐢 0.85x 慢速聽</button>
+                    <button class="ghost-btn sm" id="btnExitBlind">顯示中英字幕</button>
                   </div>
                 </div>
+
+                <div id="unifiedTranscriptList" class="transcript-list"></div>
+              </div>
+
+              <!-- SUBTAB B: Key Chunks + Quick Comprehension Check + Active Output -->
+              <div id="studioTab-practice" class="studio-subpanel hidden">
+                <div class="sub-head">
+                  <h4>✨ 本課道地語塊</h4>
+                  <button class="text-link sm" id="btnOpenCustomChunk">+ 手動新增</button>
+                </div>
+                <div id="chunkCardsList" class="chunk-list" style="margin-bottom:18px;"></div>
+
                 <div class="panel-card">
-                  <h4>📝 盲聽大意檢核（答完解鎖 Stage 2）</h4>
+                  <div class="panel-kicker">QUICK CHECK · 大意理解</div>
                   <div id="gistQuizList"></div>
-                  <button class="primary-btn full-w" id="btnSubmitGist">提交檢核 → 進入 Stage 2 道地解構</button>
-                </div>
-              </div>
-
-              <!-- STAGE 2 -->
-              <div id="stagePanel-2" class="stage-panel hidden">
-                <div class="panel-card compact">
-                  <div class="panel-kicker">STAGE 2 · 道地表達與連音解構</div>
-                  <p class="muted">看「中式直譯 vs. 母語者道地對比」與連音提示（所有語塊都會自動納入「🎙️ 口說實戰」考題）；點任一句立即聽原音。</p>
+                  <button class="ghost-btn full-w" id="btnSubmitGist">核對答案</button>
                 </div>
 
-                <div class="chunks-drawer">
-                  <div class="sub-head">
-                    <h4>✨ 本課必學道地語塊</h4>
-                    <button class="text-link sm" id="btnOpenCustomChunk">+ 手動新增語塊</button>
-                  </div>
-                  <div id="chunkCardsList" class="chunk-list"></div>
-                </div>
-
-                <div class="sub-head" style="margin-top: 16px;">
-                  <h4>📜 逐句雙語＋連音弱讀解析</h4>
-                  <button class="primary-btn sm" id="btnGoStage3">前往 Stage 3 跟讀 →</button>
-                </div>
-                <div id="transcriptListStage2" class="transcript-list"></div>
-              </div>
-
-              <!-- STAGE 3 -->
-              <div id="stagePanel-3" class="stage-panel hidden">
-                <div class="panel-card compact">
-                  <div class="panel-kicker">STAGE 3 · 精準跟讀與語音模仿</div>
-                  <p class="muted">
-                    推薦節奏：<strong>0.75x 抓連音 → 1.0x 原速同步 → 錄音比對達 ≥ 80%</strong>。點選任一句並開啟 🔁 單句循環反覆打磨！
-                  </p>
-                  <div class="stage3-progress-bar">
-                    <span id="stage3ProgressText">已完成 0 / 0 句跟讀評分</span>
-                    <button class="primary-btn sm" id="btnGoStage4">進入 Stage 4 輸出驗證 →</button>
-                  </div>
-                </div>
-                <div id="transcriptListStage3" class="transcript-list"></div>
-              </div>
-
-              <!-- STAGE 4 -->
-              <div id="stagePanel-4" class="stage-panel hidden">
                 <div class="panel-card">
-                  <div class="panel-kicker">STAGE 4A · 去鷹架遮字跟讀（Active Recall）</div>
-                  <p class="muted">把字幕逐步遮起來，逼大腦主動提取道地語塊；忘記時可點一下空白處偷看。</p>
-                  <div class="mask-switcher">
-                    <button class="mask-btn active" data-mask="chunks">🎯 遮蔽道地語塊</button>
-                    <button class="mask-btn" data-mask="blind">🙈 全盲只留首字</button>
-                    <button class="mask-btn" data-mask="none">👀 顯示完整字幕</button>
-                  </div>
-                  <div id="transcriptListStage4" class="transcript-list compact-list"></div>
-                </div>
-
-                <div class="panel-card highlight-border">
-                  <div class="panel-kicker">STAGE 4B · 情境輸出驗證（確保真正吸收！）</div>
-                  <h3 id="outputScenarioTitle">情境造句挑戰</h3>
+                  <div class="panel-kicker">OUTPUT · 情境造句輸出</div>
+                  <h4 id="outputScenarioTitle" style="margin:4px 0 8px;">情境造句挑戰</h4>
                   <div class="target-chips" id="outputTargetChips"></div>
-                  <textarea id="outputUserInput" rows="3" placeholder="用 1～2 句自然英文回答上述情境，盡量套用上面的道地語塊（可打字或按下方麥克風用說的）..."></textarea>
+                  <textarea id="outputUserInput" rows="3" placeholder="用 1～2 句自然英文回答上述情境，盡量套用上面的道地語塊（可打字或按下方語音輸入）..."></textarea>
                   <div class="output-actions">
-                    <button class="ghost-btn" id="btnDictateOutput">🎤 語音輸入</button>
-                    <button class="primary-btn" id="btnEvalOutput">✨ 送出評估＋母語者改寫</button>
+                    <button class="ghost-btn sm" id="btnDictateOutput">🎤 語音輸入</button>
+                    <button class="primary-btn sm" id="btnEvalOutput">✨ 評估＋母語改寫</button>
                   </div>
                   <div id="outputEvalResult" class="eval-result hidden"></div>
                   <details class="sample-answer-box">
-                    <summary>偷看母語者參考示範</summary>
+                    <summary>看母語者參考示範</summary>
                     <p id="outputSampleAnswer"></p>
                   </details>
                 </div>
