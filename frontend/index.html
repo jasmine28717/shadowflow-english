@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>ShadowFlow — 英文跟讀 × 日文 JLPT 雙語學習室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&family=Noto+Sans+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop Side Rail / Mobile Top Header -->
+    <aside class="side-rail">
+      <div class="brand">
+        <div class="brand-mark">SF</div>
+        <div>
+          <div class="brand-name">ShadowFlow</div>
+          <div class="brand-sub" id="brandSubDesktop">雙語科學學習室</div>
+        </div>
+      </div>
+
+      <!-- Desktop Language Switcher -->
+      <div class="lang-switch" role="group" aria-label="語言切換">
+        <button class="lang-pill active" data-lang="en">🇺🇸 英文</button>
+        <button class="lang-pill" data-lang="jp">🇯🇵 日文</button>
+      </div>
+
+      <nav class="rail-nav en-nav">
+        <button class="nav-btn active" data-tab="today">
+          <span class="nav-icon">☀️</span>
+          <span>今日學習</span>
+        </button>
+        <button class="nav-btn" data-tab="explore">
+          <span class="nav-icon">🧭</span>
+          <span>探索與匯入</span>
+        </button>
+        <button class="nav-btn" data-tab="studio">
+          <span class="nav-icon">🎧</span>
+          <span>跟讀室</span>
+        </button>
+        <button class="nav-btn" data-tab="review">
+          <span class="nav-icon">🧠</span>
+          <span>複習與成長</span>
+          <span class="badge-pill hidden" id="railDueBadge">0</span>
+        </button>
+      </nav>
+
+      <nav class="rail-nav jp-nav hidden">
+        <button class="nav-btn active" data-jptab="jp-path">
+          <span class="nav-icon">🗺️</span>
+          <span>JLPT 課程</span>
+        </button>
+        <button class="nav-btn" data-jptab="jp-play">
+          <span class="nav-icon">🎮</span>
+          <span>單手闖關</span>
+        </button>
+        <button class="nav-btn" data-jptab="jp-kana">
+          <span class="nav-icon">🔤</span>
+          <span>50音與單字</span>
+        </button>
+        <button class="nav-btn" data-jptab="jp-review">
+          <span class="nav-icon">🧠</span>
+          <span>日文複習</span>
+          <span class="badge-pill hidden" id="jpRailDueBadge">0</span>
+        </button>
+      </nav>
+
+      <div class="rail-footer">
+        <button class="ghost-btn full-w" id="openSettingsBtnDesktop">⚙️ 設定與手機連線</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Viewport -->
+    <div class="main-wrap">
+      <header class="mobile-header">
+        <div class="brand-inline">
+          <div class="brand-mark sm">SF</div>
+          <div class="lang-switch compact" role="group" aria-label="語言切換">
+            <button class="lang-pill active" data-lang="en">🇺🇸 EN</button>
+            <button class="lang-pill" data-lang="jp">🇯🇵 日文</button>
+          </div>
+        </div>
+        <div class="header-actions">
+          <div class="streak-chip" id="headerStreak">🔥 0 天</div>
+          <button class="icon-btn" id="openSettingsBtnMobile" aria-label="設定">⚙️</button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- TAB 1: TODAY -->
+        <section id="tab-today" class="tab-view active">
+          <div class="today-hero">
+            <div class="today-greeting">
+              <div class="eyebrow">DAILY MICRO-SESSION</div>
+              <h1>今天花 10 分鐘，把道地英文練進肌肉記憶</h1>
+              <p class="muted">系統會依 6 大主題自動均衡推播，搭配 SRS 間隔複習確保真正吸收。</p>
+            </div>
+            <div class="hero-metrics">
+              <div class="metric-card">
+                <div class="metric-val" id="todayMinutesVal">0.0</div>
+                <div class="metric-lbl">今日分鐘 / <span id="todayGoalLbl">10</span>m</div>
+              </div>
+              <div class="metric-card accent">
+                <div class="metric-val" id="todayDueVal">0</div>
+                <div class="metric-lbl">待複習語塊</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-val" id="todayStreakVal">0</div>
+                <div class="metric-lbl">連續天數 🔥</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-head">
+            <h2>✨ 今日為你推薦（主題均衡推播）</h2>
+            <button class="text-link" id="goExploreLink">逛全部 6 大主題 →</button>
+          </div>
+          <div id="dailyPickContainer" class="daily-pick-card">
+            <div class="skeleton-box">載入今日推薦中…</div>
+          </div>
+
+          <div class="quick-grid">
+            <div class="action-tile" id="quickReviewTile">
+              <div class="tile-emoji">🧠</div>
+              <div>
+                <div class="tile-title">開始 SRS 吸收複習</div>
+                <div class="tile-sub" id="quickReviewSub">聽原音填空 + 中翻道地 + 情境造句</div>
+              </div>
+              <span class="tile-arrow">→</span>
+            </div>
+            <div class="action-tile" id="quickImportTile">
+              <div class="tile-emoji">➕</div>
+              <div>
+                <div class="tile-title">貼上 YouTube 連結即刻成課</div>
+                <div class="tile-sub">自動抓字幕、拆解道地語塊與連音重點</div>
+              </div>
+              <span class="tile-arrow">→</span>
+            </div>
+          </div>
+
+          <div class="section-head" style="margin-top: 24px;">
+            <h2>🔬 科學四階段跟讀法</h2>
+          </div>
+          <div class="method-strip">
+            <div class="method-step"><span>1</span><b>盲聽抓大意</b><small>關閉字幕，啟動大腦預測</small></div>
+            <div class="method-step"><span>2</span><b>道地解構</b><small>拆解語塊、中式對照與連音</small></div>
+            <div class="method-step"><span>3</span><b>精準跟讀</b><small>A-B循環＋變速＋錄音評分</small></div>
+            <div class="method-step"><span>4</span><b>去字幕輸出</b><small>遮字複述＋情境造句驗證</small></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: EXPLORE & IMPORT -->
+        <section id="tab-explore" class="tab-view">
+          <div class="import-panel">
+            <div class="import-head">
+              <div>
+                <h2>➕ 貼上任意 YouTube 連結變成跟讀課</h2>
+                <p class="muted">支援任何有英文字幕（CC）的 YouTube 影片；建議擷取 60～150 秒精華片段效果最好。</p>
+              </div>
+              <span class="ai-status-pill" id="importAiBadge">規則模式</span>
+            </div>
+            <form id="importForm" class="import-form">
+              <div class="form-row">
+                <input type="text" id="ytUrlInput" placeholder="貼上 YouTube 網址，例如 https://www.youtube.com/watch?v=..." required />
+              </div>
+              <div class="form-row multi">
+                <select id="importTopicSelect">
+                  <option value="daily">☕ 日常與生活</option>
+                  <option value="travel">✈️ 旅遊與文化</option>
+                  <option value="economics">📈 經濟與商業</option>
+                  <option value="science">🔬 科學與健康</option>
+                  <option value="tech">💻 科技與創新</option>
+                  <option value="interviews">🎙️ 觀點與訪談</option>
+                </select>
+                <input type="number" id="importStartSec" min="0" value="0" placeholder="起始秒數 (0)" title="起始秒數" />
+                <input type="number" id="importEndSec" min="15" value="90" placeholder="結束秒數 (90)" title="結束秒數" />
+                <button type="submit" class="primary-btn" id="importSubmitBtn">自動抓字幕成課</button>
+              </div>
+              <div id="importFeedback" class="import-feedback hidden"></div>
+            </form>
+          </div>
+
+          <div class="topic-pills" id="exploreTopicPills"></div>
+          <div class="lesson-grid" id="exploreLessonGrid"></div>
+        </section>
+
+        <!-- TAB 3: SHADOWING STUDIO -->
+        <section id="tab-studio" class="tab-view">
+          <div id="studioEmpty" class="empty-state hidden">
+            <p>請先從「今日學習」或「探索」選擇一堂影片課程開始跟讀！</p>
+            <button class="primary-btn" id="goSelectLessonBtn">挑選課程</button>
+          </div>
+
+          <div id="studioWorkspace" class="studio-layout">
+            <!-- Left / Sticky Top Column: Video + Stage Nav + Controls -->
+            <div class="studio-media-col">
+              <div class="studio-topbar">
+                <span class="topic-chip" id="studioTopicChip">主題</span>
+                <span class="diff-chip" id="studioDiffChip">B2</span>
+                <span class="mastery-chip" id="studioMasteryChip">尚未開始</span>
+              </div>
+              <h2 class="studio-title" id="studioTitle">課程標題</h2>
+
+              <div class="video-frame-wrap">
+                <div id="ytPlayerContainer"></div>
+                <div id="blindOverlay" class="blind-overlay hidden">
+                  <div class="blind-badge">🙈 Stage 1 盲聽模式</div>
+                  <p>先別看字幕！專心聽語氣、重音與大意</p>
+                  <button class="primary-btn sm" id="blindPlayBtn">▶ 播放本段精華</button>
+                </div>
+              </div>
+
+              <!-- 4-Stage Stepper -->
+              <div class="stage-stepper" id="stageStepper">
+                <button class="stage-pill active" data-stage="1"><span>1</span> 盲聽</button>
+                <button class="stage-pill" data-stage="2"><span>2</span> 解構</button>
+                <button class="stage-pill" data-stage="3"><span>3</span> 跟讀</button>
+                <button class="stage-pill" data-stage="4"><span>4</span> 輸出</button>
+              </div>
+
+              <!-- Thumb-friendly Shadowing Control Dock -->
+              <div class="control-dock" id="shadowControlDock">
+                <div class="dock-row">
+                  <button class="ctrl-btn" id="btnPrevLine" title="上一句">⏮ 上句</button>
+                  <button class="ctrl-btn primary-soft" id="btnPlayToggle">▶ 播放</button>
+                  <button class="ctrl-btn" id="btnNextLine" title="下一句">下句 ⏭</button>
+                  <button class="ctrl-btn" id="btnLoopToggle" title="A-B 單句循環">🔁 循環:關</button>
+                  <button class="ctrl-btn" id="btnSpeedCycle" title="切換語速">⚡ 1.0x</button>
+                </div>
+                <div class="dock-row record-row">
+                  <button class="rec-btn" id="btnRecordShadow">
+                    <span class="rec-dot"></span>
+                    <span id="recBtnLabel">🎙️ 錄音跟讀＋評分</span>
+                  </button>
+                  <button class="ctrl-btn" id="btnCompareAudio" disabled>🎧 原音 vs 己音</button>
+                </div>
+                <div id="recordingPanel" class="recording-panel hidden">
+                  <canvas id="waveCanvas" width="320" height="44"></canvas>
+                  <div class="stt-live" id="sttLiveText">正在聆聽你的跟讀…</div>
+                </div>
+                <div id="shadowResultBox" class="shadow-result hidden"></div>
+              </div>
+            </div>
+
+            <!-- Right / Scrollable Column: Stage-specific Content -->
+            <div class="studio-study-col">
+              <!-- STAGE 1 PANEL: Blind Listening + Gist Quiz -->
+              <div id="stagePanel-1" class="stage-panel">
+                <div class="panel-card">
+                  <div class="panel-kicker">STAGE 1 · 盲聽抓大意</div>
+                  <h3>先聽懂 70% 的核心意思，再看字幕！</h3>
+                  <p class="muted" id="studioWhyAuthentic"></p>
+                  <div class="blind-actions">
+                    <button class="primary-btn" id="btnBlindPlayNormal">▶ 1.0x 盲聽全段</button>
+                    <button class="ghost-btn" id="btnBlindPlaySlow">🐢 0.85x 慢速盲聽</button>
+                  </div>
+                </div>
+                <div class="panel-card">
+                  <h4>📝 盲聽大意檢核（答完解鎖 Stage 2）</h4>
+                  <div id="gistQuizList"></div>
+                  <button class="primary-btn full-w" id="btnSubmitGist">提交檢核 → 進入 Stage 2 道地解構</button>
+                </div>
+              </div>
+
+              <!-- STAGE 2 PANEL: Bilingual Deconstruction + Idiomatic Chunks -->
+              <div id="stagePanel-2" class="stage-panel hidden">
+                <div class="panel-card compact">
+                  <div class="panel-kicker">STAGE 2 · 道地表達與連音解構</div>
+                  <p class="muted">點擊下方高亮的<strong>道地語塊</strong>看「中式 vs. 母語者對比」並一鍵加入 SRS 複習庫；點任一句可直接聽原音。</p>
+                </div>
+
+                <div class="chunks-drawer">
+                  <div class="sub-head">
+                    <h4>✨ 本課必學道地語塊（點 ⭐ 收藏進間隔複習）</h4>
+                    <button class="text-link sm" id="btnOpenCustomChunk">+ 手動新增語塊</button>
+                  </div>
+                  <div id="chunkCardsList" class="chunk-list"></div>
+                </div>
+
+                <div class="sub-head" style="margin-top: 16px;">
+                  <h4>📜 逐句雙語＋連音弱讀解析</h4>
+                  <button class="primary-btn sm" id="btnGoStage3">前往 Stage 3 跟讀 →</button>
+                </div>
+                <div id="transcriptListStage2" class="transcript-list"></div>
+              </div>
+
+              <!-- STAGE 3 PANEL: Precision Shadowing -->
+              <div id="stagePanel-3" class="stage-panel hidden">
+                <div class="panel-card compact">
+                  <div class="panel-kicker">STAGE 3 · 精準跟讀與語音模仿</div>
+                  <p class="muted">
+                    推薦節奏：<strong>0.75x 抓連音 → 1.0x 原速跟上 → 錄音檢核 ≥ 80%</strong>。點任一句選取為當前跟讀目標句，開啟 🔁 單句循環反覆打磨！
+                  </p>
+                  <div class="stage3-progress-bar">
+                    <span id="stage3ProgressText">已完成 0 / 0 句跟讀評分</span>
+                    <button class="primary-btn sm" id="btnGoStage4">進入 Stage 4 輸出驗證 →</button>
+                  </div>
+                </div>
+                <div id="transcriptListStage3" class="transcript-list"></div>
+              </div>
+
+              <!-- STAGE 4 PANEL: Cloze Retelling + Active Output Challenge -->
+              <div id="stagePanel-4" class="stage-panel hidden">
+                <div class="panel-card">
+                  <div class="panel-kicker">STAGE 4A · 去鷹架遮字跟讀（Active Recall）</div>
+                  <p class="muted">把字幕逐步遮起來，逼大腦主動提取道地語塊；忘記時可點一下空白處偷看。</p>
+                  <div class="mask-switcher">
+                    <button class="mask-btn active" data-mask="chunks">🎯 遮蔽道地語塊</button>
+                    <button class="mask-btn" data-mask="blind">🙈 全盲只留首字</button>
+                    <button class="mask-btn" data-mask="none">👀 顯示完整字幕</button>
+                  </div>
+                  <div id="transcriptListStage4" class="transcript-list compact-list"></div>
+                </div>
+
+                <div class="panel-card highlight-border">
+                  <div class="panel-kicker">STAGE 4B · 情境輸出驗證（確保真正吸收！）</div>
+                  <h3 id="outputScenarioTitle">情境造句挑戰</h3>
+                  <div class="target-chips" id="outputTargetChips"></div>
+                  <textarea id="outputUserInput" rows="3" placeholder="用 1～2 句自然英文回答上述情境，盡量套用上面的道地語塊（可打字或按下方麥克風用說的）..."></textarea>
+                  <div class="output-actions">
+                    <button class="ghost-btn" id="btnDictateOutput">🎤 語音輸入</button>
+                    <button class="primary-btn" id="btnEvalOutput">✨ 送出評估＋母語者改寫</button>
+                  </div>
+                  <div id="outputEvalResult" class="eval-result hidden"></div>
+                  <details class="sample-answer-box">
+                    <summary>偷看母語者參考示範</summary>
+                    <p id="outputSampleAnswer"></p>
+                  </details>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: SRS REVIEW & MASTERY DASHBOARD -->
+        <section id="tab-review" class="tab-view">
+          <div class="review-subtabs">
+            <button class="subtab-btn active" data-subtab="srs">🧠 SRS 間隔重複複習 <span id="srsCountTag"></span></button>
+            <button class="subtab-btn" data-subtab="stats">📊 六大主題吸收儀表板</button>
+          </div>
+
+          <div id="subtab-srs" class="subtab-panel active">
+            <div class="srs-mode-bar">
+              <span class="muted">測驗題型：</span>
+              <button class="mode-chip active" data-srsmode="mixed">🎲 綜合驗證</button>
+              <button class="mode-chip" data-srsmode="audio">🎧 原音聽寫填空</button>
+              <button class="mode-chip" data-srsmode="chinglish">🔄 中式翻道地</button>
+              <button class="mode-chip" data-srsmode="output">✍️ 微情境造句</button>
+            </div>
+
+            <div id="srsDeckContainer" class="srs-deck"></div>
+            <!-- Hidden mini YT player for SRS Audio Cloze -->
+            <div class="srs-audio-host" aria-hidden="true"><div id="srsYtPlayer"></div></div>
+
+            <div class="section-head" style="margin-top: 28px;">
+              <h3>📚 我的所有道地語塊記憶庫</h3>
+              <span class="muted" id="allCardsCountLbl"></span>
+            </div>
+            <div id="allSrsCardsList" class="all-cards-grid"></div>
+          </div>
+
+          <div id="subtab-stats" class="subtab-panel hidden">
+            <div class="stats-summary-grid" id="statsSummaryGrid"></div>
+            <div class="panel-card" style="margin-top: 16px;">
+              <h3>🎯 六大領域「真實吸收率」追蹤</h3>
+              <p class="muted">刻意區分「看過（Exposed）」與「跟讀＋跨日複習留存（Retained / Mastered）」，避免假性吸收。</p>
+              <div id="topicStatsList" class="topic-stats-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== JAPANESE MODE VIEWS ==================== -->
+
+        <!-- JP TAB 1: JLPT LEARNING PATH -->
+        <section id="tab-jp-path" class="tab-view jp-view">
+          <div class="today-hero jp-hero">
+            <div class="today-greeting">
+              <div class="eyebrow">JLPT N5 → N4 → N3 · 超初學者友善</div>
+              <h1>從 50 音出發，單手 3 分鐘輕鬆闖關日文</h1>
+              <p class="muted">免切日文輸入法！透過點選積木組句、聽音辨字與間隔複習，自然建立日語語序感。</p>
+              <div class="jp-hero-actions">
+                <button class="primary-btn jp-cta-btn" id="jpContinueBtn">▶ 開始下一關</button>
+                <button class="furigana-toggle-btn" id="jpFuriganaGlobalBtn">あ 假名標註：開</button>
+              </div>
+            </div>
+            <div class="hero-metrics">
+              <div class="metric-card">
+                <div class="metric-val" id="jpCompletedVal">0/16</div>
+                <div class="metric-lbl">N5 MVP 關卡</div>
+              </div>
+              <div class="metric-card accent">
+                <div class="metric-val" id="jpXpVal">0</div>
+                <div class="metric-lbl">日文經驗 XP</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-val" id="jpStreakVal">0</div>
+                <div class="metric-lbl">雙語連勝 🔥</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="jp-progress-card">
+            <div class="jp-progress-top">
+              <strong>🎯 Phase 0 ＋ JLPT N5 前三單元完成度</strong>
+              <span id="jpProgressPct">0%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill jp-bar-fill" id="jpProgressBar" style="width: 0%;"></div></div>
+            <div class="jp-progress-sub">
+              <span>已掌握 <b id="jpMasteredSrsVal">0</b> 張日文 SRS 卡</span>
+              <button class="text-link" id="jpQuickReviewLink">待複習 <b id="jpDueInlineVal">0</b> 張 →</button>
+            </div>
+          </div>
+
+          <div id="jpChaptersList" class="jp-chapters-list"></div>
+        </section>
+
+        <!-- JP TAB 2: DUOLINGO-STYLE ONE-HAND STAGE RUNNER -->
+        <section id="tab-jp-play" class="tab-view jp-view">
+          <div id="jpRunnerEmpty" class="empty-state hidden">
+            <p>從 JLPT 課程地圖挑一個關卡開始單手闖關吧！</p>
+            <button class="primary-btn" id="jpGoPathBtn">前往課程地圖</button>
+          </div>
+
+          <div id="jpRunnerShell" class="jp-runner-shell">
+            <!-- Top Runner Bar -->
+            <div class="jp-runner-bar">
+              <button class="icon-btn" id="jpExitStageBtn" aria-label="返回地圖">✕</button>
+              <div class="jp-run-progress-wrap">
+                <div class="bar-track"><div class="bar-fill jp-bar-fill" id="jpRunBarFill" style="width: 0%;"></div></div>
+              </div>
+              <span class="jp-combo-chip hidden" id="jpComboChip">🔥 0</span>
+              <button class="furigana-pill" id="jpRunnerFuriganaBtn" title="切換漢字上方平假名標註">あ 開</button>
+            </div>
+
+            <!-- Pre-Stage 30s Grammar Cheat Card -->
+            <div id="jpStageBrief" class="jp-stage-brief">
+              <div class="jp-brief-card">
+                <div class="jp-brief-badges">
+                  <span class="jp-level-badge" id="jpBriefLevel">入門</span>
+                  <span class="diff-chip" id="jpBriefCode">0-1</span>
+                  <span class="diff-chip" id="jpBriefEst">⏱ 3 分鐘</span>
+                </div>
+                <h2 id="jpBriefTitle">關卡名稱</h2>
+                <p class="muted" id="jpBriefSub"></p>
+
+                <div class="jp-tip-box">
+                  <div class="jp-tip-title">💡 30 秒速學重點</div>
+                  <div class="jp-tip-headline" id="jpBriefHeadline"></div>
+                  <ul class="jp-tip-list" id="jpBriefPoints"></ul>
+                </div>
+
+                <div class="jp-brief-vocab-section">
+                  <div class="jp-tip-title">🔊 本關關鍵單字（點擊聽發音）</div>
+                  <div id="jpBriefVocabGrid" class="jp-brief-vocab-grid"></div>
+                </div>
+              </div>
+
+              <div class="jp-thumb-footer">
+                <button class="primary-btn full-w jp-big-btn" id="jpStartQuizBtn">🚀 我看懂了，開始單手闖關！</button>
+              </div>
+            </div>
+
+            <!-- Active Interactive Quiz View -->
+            <div id="jpStageQuiz" class="jp-stage-quiz hidden">
+              <div class="jp-quiz-meta-row">
+                <span class="jp-q-counter" id="jpQCounter">第 1 / 6 題</span>
+                <button class="text-link sm" id="jpPeekTipBtn">💡 偷看文法小抄</button>
+              </div>
+
+              <div id="jpExerciseStage" class="jp-exercise-stage"></div>
+
+              <!-- Sticky Thumb Action & Slide-up Feedback -->
+              <div class="jp-thumb-footer" id="jpQuizFooter">
+                <div id="jpFeedbackDrawer" class="jp-feedback-drawer hidden">
+                  <div class="jp-fb-head">
+                    <span id="jpFbBadge">✅ 答對了！</span>
+                    <button class="ghost-btn sm" id="jpFbReplayBtn">🔊 再聽一次</button>
+                  </div>
+                  <div class="jp-fb-answer" id="jpFbAnswer"></div>
+                  <div class="jp-fb-exp" id="jpFbExp"></div>
+                </div>
+                <button class="primary-btn full-w jp-big-btn" id="jpCheckBtn" disabled>檢查答案</button>
+                <button class="primary-btn full-w jp-big-btn hidden" id="jpNextBtn">下一題 →</button>
+              </div>
+            </div>
+
+            <!-- Stage Complete Celebration -->
+            <div id="jpStageSummary" class="jp-stage-summary hidden">
+              <div class="jp-summary-card">
+                <div class="jp-stars-row" id="jpSummaryStars">⭐⭐⭐</div>
+                <h2 id="jpSummaryTitle">關卡完成！</h2>
+                <p class="muted" id="jpSummarySub">超棒！新學到的重點已自動排入日文 SRS 複習庫。</p>
+                <div class="jp-summary-stats">
+                  <div class="stat-box"><div class="big" id="jpSumAcc">100%</div><div class="lbl">正確率</div></div>
+                  <div class="stat-box"><div class="big" id="jpSumXp">+20</div><div class="lbl">獲得 XP</div></div>
+                  <div class="stat-box"><div class="big" id="jpSumStreak">1 天</div><div class="lbl">雙語連勝 🔥</div></div>
+                </div>
+                <div class="jp-summary-actions">
+                  <button class="primary-btn full-w jp-big-btn" id="jpNextStageBtn">▶ 繼續下一關</button>
+                  <button class="ghost-btn full-w" id="jpReplayStageBtn">🔁 再刷一次拿滿星</button>
+                  <button class="ghost-btn full-w" id="jpBackToPathBtn">🗺️ 回到課程地圖</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- JP TAB 3: 50-SOUND SOUNDBOARD & N5 VOCABULARY -->
+        <section id="tab-jp-kana" class="tab-view jp-view">
+          <div class="review-subtabs">
+            <button class="subtab-btn active" data-jpsub="kana">🔤 50 音發音表</button>
+            <button class="subtab-btn" data-jpsub="vocab">📖 N5 單字本</button>
+          </div>
+
+          <div id="jpsub-kana" class="subtab-panel active">
+            <div class="panel-card compact">
+              <div class="jp-kana-controls">
+                <div class="jp-seg-group" id="jpKanaGroupSeg">
+                  <button class="mode-chip active" data-kgroup="seion">清音 (46)</button>
+                  <button class="mode-chip" data-kgroup="dakuon">濁音・半濁音</button>
+                  <button class="mode-chip" data-kgroup="yoon">拗音</button>
+                </div>
+                <div class="jp-seg-group" id="jpKanaScriptSeg">
+                  <button class="mode-chip active" data-kscript="both">平＋片</button>
+                  <button class="mode-chip" data-kscript="h">平假名</button>
+                  <button class="mode-chip" data-kscript="k">片假名</button>
+                </div>
+              </div>
+              <p class="muted" style="margin-top:8px;">👆 點擊任一假名立即聽標準日語發音，通勤隨時快速複習不熟的字！</p>
+            </div>
+            <div id="jpKanaGrid" class="jp-kana-grid"></div>
+          </div>
+
+          <div id="jpsub-vocab" class="subtab-panel hidden">
+            <div class="jp-vocab-bar">
+              <div class="topic-pills" id="jpVocabFilterPills" style="margin-bottom:0;">
+                <button class="topic-pill active" data-vchap="all">🌐 全部單字</button>
+                <button class="topic-pill" data-vchap="phase0">🌱 Phase 0</button>
+                <button class="topic-pill" data-vchap="n5_u1">👋 Unit 1</button>
+                <button class="topic-pill" data-vchap="n5_u2">🛍️ Unit 2</button>
+                <button class="topic-pill" data-vchap="n5_u3">🚉 Unit 3</button>
+              </div>
+              <button class="furigana-pill" id="jpVocabFuriganaBtn">あ 假名:開</button>
+            </div>
+            <div id="jpVocabList" class="jp-vocab-list"></div>
+          </div>
+        </section>
+
+        <!-- JP TAB 4: JAPANESE SRS REVIEW -->
+        <section id="tab-jp-review" class="tab-view jp-view">
+          <div class="section-head" style="margin-top: 0;">
+            <h2>🧠 日文 SRS 間隔重複記憶</h2>
+            <button class="furigana-pill" id="jpSrsFuriganaBtn">あ 假名:開</button>
+          </div>
+          <p class="muted" style="margin-bottom: 14px;">錯題與過關單字會自動加入這裡，依 SM-2 遺忘曲線（1天 → 3天 → 7天 → 14天）排程複習。</p>
+
+          <div id="jpSrsDeck" class="srs-deck"></div>
+
+          <div class="section-head" style="margin-top: 26px;">
+            <h3>📚 我的日文記憶庫</h3>
+            <span class="muted" id="jpAllSrsCount"></span>
+          </div>
+          <div id="jpAllSrsList" class="all-cards-grid"></div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Tab Bar (EN) -->
+    <nav class="bottom-nav en-nav">
+      <button class="nav-btn active" data-tab="today"><span>☀️</span><small>今日</small></button>
+      <button class="nav-btn" data-tab="explore"><span>🧭</span><small>探索</small></button>
+      <button class="nav-btn" data-tab="studio"><span>🎧</span><small>跟讀室</small></button>
+      <button class="nav-btn" data-tab="review"><span>🧠</span><small>複習</small><em class="dot-badge hidden" id="mobileDueBadge">0</em></button>
+    </nav>
+
+    <!-- Mobile Bottom Tab Bar (JP) -->
+    <nav class="bottom-nav jp-nav hidden">
+      <button class="nav-btn active" data-jptab="jp-path"><span>🗺️</span><small>課程</small></button>
+      <button class="nav-btn" data-jptab="jp-play"><span>🎮</span><small>闖關</small></button>
+      <button class="nav-btn" data-jptab="jp-kana"><span>🔤</span><small>50音</small></button>
+      <button class="nav-btn" data-jptab="jp-review"><span>🧠</span><small>複習</small><em class="dot-badge hidden" id="jpMobileDueBadge">0</em></button>
+    </nav>
+  </div>
+
+  <!-- Settings & Mobile Connection Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>⚙️ 設定與手機連線指南</h3>
+        <button class="icon-btn" id="closeSettingsBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-group lan-box">
+          <label>📱 用手機直接打開本機原型（同一個 Wi-Fi）</label>
+          <div class="lan-url-row">
+            <code id="lanUrlCode">http://127.0.0.1:8000</code>
+            <button class="ghost-btn sm" id="copyLanBtn">複製</button>
+          </div>
+          <small class="muted">在 iPhone / Android 瀏覽器輸入上述網址即可體驗手機版介面，並可點選「加入主畫面」像 App 一樣操作。</small>
+        </div>
+
+        <div class="setting-group">
+          <label for="geminiKeyInput">✨ Gemini API Key（選填 — 解鎖 AI 拆解新影片與精細口說改寫）</label>
+          <input type="password" id="geminiKeyInput" placeholder="貼上 AIza... Key（不填也能完整使用內建模式）" />
+          <small class="muted" id="geminiKeyStatus">目前狀態：免 Key 模式</small>
+        </div>
+
+        <div class="setting-group">
+          <label for="dailyGoalInput">🎯 每日目標學習分鐘數</label>
+          <input type="number" id="dailyGoalInput" min="5" max="120" value="10" />
+        </div>
+
+        <button class="primary-btn full-w" id="saveSettingsBtn">儲存設定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Chunk Modal -->
+  <div id="customChunkModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>⭐ 手動收藏道地語塊進 SRS</h3>
+        <button class="icon-btn" id="closeCustomChunkBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-group">
+          <label>英文道地表達 / 片語</label>
+          <input type="text" id="customPhraseInput" placeholder="例如：stuck in a rut" />
+        </div>
+        <div class="setting-group">
+          <label>中文意思</label>
+          <input type="text" id="customMeaningInput" placeholder="例如：陷入一成不變的僵局" />
+        </div>
+        <div class="setting-group">
+          <label>常見中式說法對照（選填）</label>
+          <input type="text" id="customChinglishInput" placeholder="例如：life is boring with no change" />
+        </div>
+        <button class="primary-btn full-w" id="saveCustomChunkBtn">加入 SRS 間隔重複庫</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script src="/static/app.js"></script>
+  <script src="/static/jp.js"></script>
+</body>
+</html>
