@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ShadowFlow" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>ShadowFlow — 科學化道地英文跟讀</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop Side Rail -->
+    <aside class="side-rail">
+      <div class="brand">
+        <div class="brand-mark">SF</div>
+        <div>
+          <div class="brand-name">ShadowFlow</div>
+          <div class="brand-sub">科學化道地跟讀 PWA</div>
+        </div>
+      </div>
+
+      <nav class="rail-nav">
+        <button class="nav-btn active" data-tab="today">
+          <span class="nav-icon">☀️</span>
+          <span>今日學習</span>
+        </button>
+        <button class="nav-btn" data-tab="explore">
+          <span class="nav-icon">🧭</span>
+          <span>探索與匯入</span>
+        </button>
+        <button class="nav-btn" data-tab="studio">
+          <span class="nav-icon">🎧</span>
+          <span>跟讀室</span>
+        </button>
+        <button class="nav-btn" data-tab="review">
+          <span class="nav-icon">🧠</span>
+          <span>複習與成長</span>
+          <span class="badge-pill hidden" id="railDueBadge">0</span>
+        </button>
+      </nav>
+
+      <div class="rail-footer">
+        <button class="ghost-btn full-w" id="openSettingsBtnDesktop">⚙️ 設定與進度備份</button>
+      </div>
+    </aside>
+
+    <!-- Main Viewport -->
+    <div class="main-wrap">
+      <header class="mobile-header">
+        <div class="brand-inline">
+          <div class="brand-mark sm">SF</div>
+          <span class="brand-name">ShadowFlow</span>
+        </div>
+        <div class="header-actions">
+          <div class="streak-chip" id="headerStreak">🔥 0 天</div>
+          <button class="icon-btn" id="openSettingsBtnMobile" aria-label="設定">⚙️</button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- TAB 1: TODAY -->
+        <section id="tab-today" class="tab-view active">
+          <div class="today-hero">
+            <div class="today-greeting">
+              <div class="eyebrow">DAILY MICRO-SESSION · GITHUB PAGES PWA</div>
+              <h1>今天花 10 分鐘，把道地英文練進肌肉記憶</h1>
+              <p class="muted">系統依 6 大主題自動均衡推播，搭配 SRS 間隔複習與口說檢核，確保真的吸收。</p>
+            </div>
+            <div class="hero-metrics">
+              <div class="metric-card">
+                <div class="metric-val" id="todayMinutesVal">0.0</div>
+                <div class="metric-lbl">今日分鐘 / <span id="todayGoalLbl">10</span>m</div>
+              </div>
+              <div class="metric-card accent">
+                <div class="metric-val" id="todayDueVal">0</div>
+                <div class="metric-lbl">待複習語塊</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-val" id="todayStreakVal">0</div>
+                <div class="metric-lbl">連續天數 🔥</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-head">
+            <h2>✨ 今日為你推薦（主題均衡推播）</h2>
+            <button class="text-link" id="goExploreLink">逛全部 6 大主題 →</button>
+          </div>
+          <div id="dailyPickContainer" class="daily-pick-card">
+            <div class="skeleton-box">載入今日推薦中…</div>
+          </div>
+
+          <div class="quick-grid">
+            <div class="action-tile" id="quickReviewTile">
+              <div class="tile-emoji">🧠</div>
+              <div>
+                <div class="tile-title">開始 SRS 吸收複習</div>
+                <div class="tile-sub" id="quickReviewSub">原音聽寫填空 + 中翻道地 + 情境造句</div>
+              </div>
+              <span class="tile-arrow">→</span>
+            </div>
+            <div class="action-tile" id="quickImportTile">
+              <div class="tile-emoji">➕</div>
+              <div>
+                <div class="tile-title">自訂匯入任意 YouTube 影片</div>
+                <div class="tile-sub">貼上網址與逐字稿，自動拆解道地語塊與連音</div>
+              </div>
+              <span class="tile-arrow">→</span>
+            </div>
+          </div>
+
+          <div class="section-head" style="margin-top: 24px;">
+            <h2>🔬 科學四階段跟讀法</h2>
+          </div>
+          <div class="method-strip">
+            <div class="method-step"><span>1</span><b>盲聽抓大意</b><small>遮蔽畫面與字幕，啟動大腦預測</small></div>
+            <div class="method-step"><span>2</span><b>道地解構</b><small>拆解語塊、中式對照與連音弱讀</small></div>
+            <div class="method-step"><span>3</span><b>精準跟讀</b><small>A-B單句循環＋變速＋錄音評分</small></div>
+            <div class="method-step"><span>4</span><b>去字幕輸出</b><small>遮字複述＋情境造句改寫驗證</small></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: EXPLORE & IMPORT -->
+        <section id="tab-explore" class="tab-view">
+          <div class="import-panel">
+            <div class="import-head">
+              <div>
+                <h2>➕ 匯入任意 YouTube 影片變成跟讀課</h2>
+                <p class="muted">純靜態網頁也能輕鬆自建課！在 YouTube 影片說明欄點「顯示逐字稿」複製 1～2 分鐘貼在下方，系統會自動辨識時間軸並拆解道地表達。</p>
+              </div>
+              <span class="ai-status-pill" id="importAiBadge">免費規則模式</span>
+            </div>
+            <form id="importForm" class="import-form">
+              <div class="form-row multi-2">
+                <input type="text" id="ytUrlInput" placeholder="1. 貼上 YouTube 網址，例如 https://www.youtube.com/watch?v=..." required />
+                <select id="importTopicSelect">
+                  <option value="daily">☕ 日常與生活</option>
+                  <option value="travel">✈️ 旅遊與文化</option>
+                  <option value="economics">📈 經濟與商業</option>
+                  <option value="science">🔬 科學與健康</option>
+                  <option value="tech">💻 科技與創新</option>
+                  <option value="interviews">🎙️ 觀點與訪談</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <textarea id="importTranscriptInput" rows="4" placeholder="2. 貼上該片段的英文逐字稿（直接從 YouTube「顯示逐字稿」複製即可，支援 0:16 時間軸格式，或純英文句子也能自動切分！）" required></textarea>
+              </div>
+              <div class="form-row" style="display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap;">
+                <small class="muted">💡 在「設定」貼上免費 Gemini API Key，匯入時會自動生成逐句中文翻譯＋深度語塊解析！</small>
+                <button type="submit" class="primary-btn" id="importSubmitBtn">✨ 解析並建立跟讀課</button>
+              </div>
+              <div id="importFeedback" class="import-feedback hidden"></div>
+            </form>
+          </div>
+
+          <div class="topic-pills" id="exploreTopicPills"></div>
+          <div class="lesson-grid" id="exploreLessonGrid"></div>
+        </section>
+
+        <!-- TAB 3: SHADOWING STUDIO -->
+        <section id="tab-studio" class="tab-view">
+          <div id="studioEmpty" class="empty-state hidden">
+            <p>請先從「今日學習」或「探索」選擇一堂影片課程開始跟讀！</p>
+            <button class="primary-btn" id="goSelectLessonBtn">挑選課程</button>
+          </div>
+
+          <div id="studioWorkspace" class="studio-layout">
+            <div class="studio-media-col">
+              <div class="studio-topbar">
+                <span class="topic-chip" id="studioTopicChip">主題</span>
+                <span class="diff-chip" id="studioDiffChip">B2</span>
+                <span class="mastery-chip" id="studioMasteryChip">尚未開始</span>
+              </div>
+              <h2 class="studio-title" id="studioTitle">課程標題</h2>
+
+              <div class="video-frame-wrap">
+                <div id="ytPlayerContainer"></div>
+                <div id="blindOverlay" class="blind-overlay hidden">
+                  <div class="blind-badge">🙈 Stage 1 盲聽模式</div>
+                  <p>先別看字幕！專心聽講者語氣、重音與大意</p>
+                  <button class="primary-btn sm" id="blindPlayBtn">▶ 播放本段精華</button>
+                </div>
+              </div>
+
+              <div class="stage-stepper" id="stageStepper">
+                <button class="stage-pill active" data-stage="1"><span>1</span> 盲聽</button>
+                <button class="stage-pill" data-stage="2"><span>2</span> 解構</button>
+                <button class="stage-pill" data-stage="3"><span>3</span> 跟讀</button>
+                <button class="stage-pill" data-stage="4"><span>4</span> 輸出</button>
+              </div>
+
+              <div class="control-dock" id="shadowControlDock">
+                <div class="dock-row">
+                  <button class="ctrl-btn" id="btnPrevLine">⏮ 上句</button>
+                  <button class="ctrl-btn primary-soft" id="btnPlayToggle">▶ 播放</button>
+                  <button class="ctrl-btn" id="btnNextLine">下句 ⏭</button>
+                  <button class="ctrl-btn" id="btnLoopToggle">🔁 循環:關</button>
+                  <button class="ctrl-btn" id="btnSpeedCycle">⚡ 1.0x</button>
+                </div>
+                <div class="dock-row record-row">
+                  <button class="rec-btn" id="btnRecordShadow">
+                    <span class="rec-dot"></span>
+                    <span id="recBtnLabel">🎙️ 錄音跟讀＋評分</span>
+                  </button>
+                  <button class="ctrl-btn" id="btnCompareAudio" disabled>🎧 原音 vs 己音</button>
+                </div>
+                <div id="recordingPanel" class="recording-panel hidden">
+                  <canvas id="waveCanvas" width="320" height="44"></canvas>
+                  <div class="stt-live" id="sttLiveText">正在聆聽你的跟讀…</div>
+                </div>
+                <div id="shadowResultBox" class="shadow-result hidden"></div>
+              </div>
+            </div>
+
+            <div class="studio-study-col">
+              <!-- STAGE 1 -->
+              <div id="stagePanel-1" class="stage-panel">
+                <div class="panel-card">
+                  <div class="panel-kicker">STAGE 1 · 盲聽抓大意</div>
+                  <h3>先聽懂 70% 的核心意思，再看字幕！</h3>
+                  <p class="muted" id="studioWhyAuthentic"></p>
+                  <div class="blind-actions">
+                    <button class="primary-btn" id="btnBlindPlayNormal">▶ 1.0x 盲聽全段</button>
+                    <button class="ghost-btn" id="btnBlindPlaySlow">🐢 0.85x 慢速盲聽</button>
+                  </div>
+                </div>
+                <div class="panel-card">
+                  <h4>📝 盲聽大意檢核（答完解鎖 Stage 2）</h4>
+                  <div id="gistQuizList"></div>
+                  <button class="primary-btn full-w" id="btnSubmitGist">提交檢核 → 進入 Stage 2 道地解構</button>
+                </div>
+              </div>
+
+              <!-- STAGE 2 -->
+              <div id="stagePanel-2" class="stage-panel hidden">
+                <div class="panel-card compact">
+                  <div class="panel-kicker">STAGE 2 · 道地表達與連音解構</div>
+                  <p class="muted">看「中式直譯 vs. 母語者道地對比」，點 ⭐ 把想內化的表達加入 SRS 間隔複習；點任一句立即聽原音。</p>
+                </div>
+
+                <div class="chunks-drawer">
+                  <div class="sub-head">
+                    <h4>✨ 本課必學道地語塊</h4>
+                    <button class="text-link sm" id="btnOpenCustomChunk">+ 手動新增語塊</button>
+                  </div>
+                  <div id="chunkCardsList" class="chunk-list"></div>
+                </div>
+
+                <div class="sub-head" style="margin-top: 16px;">
+                  <h4>📜 逐句雙語＋連音弱讀解析</h4>
+                  <button class="primary-btn sm" id="btnGoStage3">前往 Stage 3 跟讀 →</button>
+                </div>
+                <div id="transcriptListStage2" class="transcript-list"></div>
+              </div>
+
+              <!-- STAGE 3 -->
+              <div id="stagePanel-3" class="stage-panel hidden">
+                <div class="panel-card compact">
+                  <div class="panel-kicker">STAGE 3 · 精準跟讀與語音模仿</div>
+                  <p class="muted">
+                    推薦節奏：<strong>0.75x 抓連音 → 1.0x 原速同步 → 錄音比對達 ≥ 80%</strong>。點選任一句並開啟 🔁 單句循環反覆打磨！
+                  </p>
+                  <div class="stage3-progress-bar">
+                    <span id="stage3ProgressText">已完成 0 / 0 句跟讀評分</span>
+                    <button class="primary-btn sm" id="btnGoStage4">進入 Stage 4 輸出驗證 →</button>
+                  </div>
+                </div>
+                <div id="transcriptListStage3" class="transcript-list"></div>
+              </div>
+
+              <!-- STAGE 4 -->
+              <div id="stagePanel-4" class="stage-panel hidden">
+                <div class="panel-card">
+                  <div class="panel-kicker">STAGE 4A · 去鷹架遮字跟讀（Active Recall）</div>
+                  <p class="muted">把字幕逐步遮起來，逼大腦主動提取道地語塊；忘記時可點一下空白處偷看。</p>
+                  <div class="mask-switcher">
+                    <button class="mask-btn active" data-mask="chunks">🎯 遮蔽道地語塊</button>
+                    <button class="mask-btn" data-mask="blind">🙈 全盲只留首字</button>
+                    <button class="mask-btn" data-mask="none">👀 顯示完整字幕</button>
+                  </div>
+                  <div id="transcriptListStage4" class="transcript-list compact-list"></div>
+                </div>
+
+                <div class="panel-card highlight-border">
+                  <div class="panel-kicker">STAGE 4B · 情境輸出驗證（確保真正吸收！）</div>
+                  <h3 id="outputScenarioTitle">情境造句挑戰</h3>
+                  <div class="target-chips" id="outputTargetChips"></div>
+                  <textarea id="outputUserInput" rows="3" placeholder="用 1～2 句自然英文回答上述情境，盡量套用上面的道地語塊（可打字或按下方麥克風用說的）..."></textarea>
+                  <div class="output-actions">
+                    <button class="ghost-btn" id="btnDictateOutput">🎤 語音輸入</button>
+                    <button class="primary-btn" id="btnEvalOutput">✨ 送出評估＋母語者改寫</button>
+                  </div>
+                  <div id="outputEvalResult" class="eval-result hidden"></div>
+                  <details class="sample-answer-box">
+                    <summary>偷看母語者參考示範</summary>
+                    <p id="outputSampleAnswer"></p>
+                  </details>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: SRS REVIEW & STATS -->
+        <section id="tab-review" class="tab-view">
+          <div class="review-subtabs">
+            <button class="subtab-btn active" data-subtab="srs">🧠 SRS 間隔重複複習 <span id="srsCountTag"></span></button>
+            <button class="subtab-btn" data-subtab="stats">📊 六大主題吸收儀表板</button>
+          </div>
+
+          <div id="subtab-srs" class="subtab-panel active">
+            <div class="srs-mode-bar">
+              <span class="muted">測驗題型：</span>
+              <button class="mode-chip active" data-srsmode="mixed">🎲 綜合驗證</button>
+              <button class="mode-chip" data-srsmode="audio">🎧 原音聽寫填空</button>
+              <button class="mode-chip" data-srsmode="chinglish">🔄 中式翻道地</button>
+              <button class="mode-chip" data-srsmode="output">✍️ 微情境造句</button>
+            </div>
+
+            <div id="srsDeckContainer" class="srs-deck"></div>
+            <div class="srs-audio-host" aria-hidden="true"><div id="srsYtPlayer"></div></div>
+
+            <div class="section-head" style="margin-top: 28px;">
+              <h3>📚 我的所有道地語塊記憶庫</h3>
+              <span class="muted" id="allCardsCountLbl"></span>
+            </div>
+            <div id="allSrsCardsList" class="all-cards-grid"></div>
+          </div>
+
+          <div id="subtab-stats" class="subtab-panel hidden">
+            <div class="stats-summary-grid" id="statsSummaryGrid"></div>
+            <div class="panel-card" style="margin-top: 16px;">
+              <h3>🎯 六大領域「真實吸收率」追蹤</h3>
+              <p class="muted">區分「看過（Exposed）」與「跟讀＋跨日複習留存（Retained / Mastered）」，避免假性吸收。</p>
+              <div id="topicStatsList" class="topic-stats-list"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Tab Bar -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="today"><span>☀️</span><small>今日</small></button>
+      <button class="nav-btn" data-tab="explore"><span>🧭</span><small>探索</small></button>
+      <button class="nav-btn" data-tab="studio"><span>🎧</span><small>跟讀室</small></button>
+      <button class="nav-btn" data-tab="review"><span>🧠</span><small>複習</small><em class="dot-badge hidden" id="mobileDueBadge">0</em></button>
+    </nav>
+  </div>
+
+  <!-- Settings & Backup Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>⚙️ 設定與跨裝置進度備份</h3>
+        <button class="icon-btn" id="closeSettingsBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-group lan-box">
+          <label>📱 手機加入主畫面（PWA App 體驗）</label>
+          <small class="muted">透過 GitHub Pages（HTTPS）打開後：<br/>• iPhone Safari：點底部「分享」→「加入主畫面」<br/>• Android Chrome：點右上選單 →「安裝應用程式」<br/>HTTPS 下可完整使用手機麥克風錄音與語音評分！</small>
+        </div>
+
+        <div class="setting-group">
+          <label for="geminiKeyInput">✨ Gemini API Key（選填，僅保存在本裝置瀏覽器）</label>
+          <input type="password" id="geminiKeyInput" placeholder="貼上 AIza... Key 解鎖 AI 拆解與道地改寫" />
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <small class="muted" id="geminiKeyStatus">目前狀態：免 Key 模式</small>
+            <button class="text-link" id="clearKeyBtn" style="font-size:12px;">清除 Key</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label for="dailyGoalInput">🎯 每日目標學習分鐘數</label>
+          <input type="number" id="dailyGoalInput" min="5" max="120" value="10" />
+        </div>
+
+        <button class="primary-btn full-w" id="saveSettingsBtn">儲存設定</button>
+
+        <div class="setting-group" style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+          <label>💾 學習進度備份與同步（電腦 ↔ 手機）</label>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button class="ghost-btn sm" id="exportBackupBtn">⬇️ 匯出備份檔</button>
+            <button class="ghost-btn sm" id="importBackupBtn">⬆️ 匯入備份檔</button>
+            <input type="file" id="importBackupFile" accept=".json" class="hidden" />
+          </div>
+          <small class="muted">所有練習紀錄、自訂課程與 SRS 卡片保存在目前瀏覽器，隨時可匯出 JSON 備份。</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Chunk Modal -->
+  <div id="customChunkModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>⭐ 手動收藏道地語塊進 SRS</h3>
+        <button class="icon-btn" id="closeCustomChunkBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-group">
+          <label>英文道地表達 / 片語</label>
+          <input type="text" id="customPhraseInput" placeholder="例如：stuck in a rut" />
+        </div>
+        <div class="setting-group">
+          <label>中文意思</label>
+          <input type="text" id="customMeaningInput" placeholder="例如：陷入一成不變的僵局" />
+        </div>
+        <div class="setting-group">
+          <label>常見中式說法對照（選填）</label>
+          <input type="text" id="customChinglishInput" placeholder="例如：life is boring with no change" />
+        </div>
+        <button class="primary-btn full-w" id="saveCustomChunkBtn">加入 SRS 間隔重複庫</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script src="./seed_data.js"></script>
+  <script src="./engine.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
