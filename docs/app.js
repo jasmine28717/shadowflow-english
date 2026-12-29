@@ -7,10 +7,14 @@ const state = {
   topics: [],
   topicMap: {},
   lessons: [],
-  todayFormat: "vlog",
-  exploreFormat: "vlog",
-  exploreTopic: "all",
+  todayModule: "vlog_basic",
+  exploreModule: "vlog_basic",
+  exploreCreator: "all",
+  exploreTag: "all",
   exploreStars: 0,
+  exploreMastery: "all",
+  hfCategory: "all",
+  hfQuery: "",
   lesson: null,
   stage: 1,
   currentLineIdx: 0,
@@ -173,7 +177,7 @@ function switchTab(tab) {
   if (tab === "explore") loadExplore();
   if (tab === "studio") {
     if (!state.lesson) {
-      const list = window.ShadowEngine.listLessons("all");
+      const list = window.ShadowEngine.listLessons({});
       if (list.length) openLesson(list[0].id);
     }
   }
@@ -185,16 +189,30 @@ function starsText(n) {
   return "⭐️".repeat(Math.max(1, Math.min(3, Number(n) || 2)));
 }
 
-function formatBadge(fmt) {
-  return fmt === "vlog"
-    ? `<span class="format-chip vlog">🎬 生活 Vlog</span>`
-    : `<span class="format-chip ted">🎓 TED 演講</span>`;
+function moduleBadge(mod) {
+  const map = {
+    vlog_basic: ["🎬 Vlog入門", "vlog"],
+    vlog_adv: ["💭 Vlog進階", "vlog-adv"],
+    workplace: ["💼 職場口語", "work"],
+    ielts_ted: ["🎯 雅思＆演講", "ted"],
+  };
+  const [label, cls] = map[mod] || ["🎬 口語", "vlog"];
+  return `<span class="format-chip ${cls}">${label}</span>`;
+}
+
+function speakNative(text) {
+  if (!window.speechSynthesis) return showToast("此瀏覽器不支援語音朗讀");
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US";
+  u.rate = 0.94;
+  window.speechSynthesis.speak(u);
 }
 
 // ---------- TAB 1: TODAY ----------
 
 function loadToday() {
-  const data = window.ShadowEngine.getToday(state.todayFormat);
+  const data = window.ShadowEngine.getToday(state.todayModule);
   state.topics = data.topics || [];
   state.topicMap = Object.fromEntries(state.topics.map((t) => [t.id, t]));
 
@@ -223,36 +241,40 @@ function loadToday() {
 
   const pick = data.daily_pick;
   if (pick) {
-    const tMeta = state.topicMap[pick.topic] || { icon: "🎯", name_zh: pick.topic };
     const chips = (pick.preview_chunks || [])
       .map((c) => `<span class="preview-chip">${escapeHtml(c.phrase)} · ${escapeHtml(c.meaning_zh)}</span>`)
       .join("");
+    const tagChips = (pick.tags || []).slice(0, 2).map((tg) => `<span class="topic-chip">#${escapeHtml(tg)}</span>`).join("");
 
     $("#dailyPickContainer").innerHTML = `
       <div class="pick-inner">
         <div class="pick-thumb">
           <img src="${ytThumb(pick.youtube_id)}" alt="${escapeHtml(pick.title)}" />
           <div class="pick-thumb-overlay">
-            ${formatBadge(pick.format)}
-            <span class="topic-chip">${tMeta.icon} ${escapeHtml(pick.subtopic || tMeta.name_zh)}</span>
+            ${moduleBadge(pick.module)}
+            ${tagChips}
             <span class="diff-chip">${starsText(pick.stars)} · ${pick.duration_sec}s</span>
           </div>
         </div>
         <div class="pick-body">
-          <div class="muted" style="font-size:12px; font-weight:700;">博主 / 來源：${escapeHtml(pick.channel)}</div>
+          <div class="muted" style="font-size:12px; font-weight:700;">👤 博主 / 來源：${escapeHtml(pick.creator || pick.channel)}</div>
           <h3>${escapeHtml(pick.title)}</h3>
           <p class="muted">${escapeHtml(pick.summary_zh)}</p>
           <div class="preview-chips">${chips}</div>
           <div style="margin-top:6px; display:flex; gap:8px; flex-wrap:wrap;">
             <button class="primary-btn" id="startDailyPickBtn">🎧 開始今日四階段跟讀</button>
-            <button class="ghost-btn sm" id="goExploreAllBtn">逛全部片單 →</button>
+            <button class="ghost-btn sm" id="goExploreAllBtn">逛本分類片單 →</button>
           </div>
         </div>
       </div>
     `;
     $("#startDailyPickBtn").addEventListener("click", () => openLesson(pick.id));
     $("#goExploreAllBtn").addEventListener("click", () => {
-      state.exploreFormat = state.todayFormat;
+      state.exploreModule = state.todayModule;
+      state.exploreCreator = "all";
+      state.exploreTag = "all";
+      state.exploreStars = 0;
+      state.exploreMastery = "all";
       switchTab("explore");
     });
   }
@@ -272,65 +294,175 @@ function loadExplore() {
   state.topics = window.ShadowEngine.getTopics();
   state.topicMap = Object.fromEntries(state.topics.map((t) => [t.id, t]));
 
-  const allAll = window.ShadowEngine.listLessons("all", "all", 0);
-  const vCount = allAll.filter((l) => l.format === "vlog").length;
-  const tCount = allAll.filter((l) => l.format === "ted").length;
-  $("#vlogTabCount").textContent = `${vCount} 堂 · 最道地日常`;
-  $("#tedTabCount").textContent = `${tCount} 堂 · 邏輯與科普`;
-  $("#allTabCount").textContent = `${allAll.length} 堂全覽`;
+  const modules = window.ShadowEngine.getModules();
+  $("#exploreModuleStrip").innerHTML = modules
+    .map(
+      (m) => `
+      <button class="mod-tab ${state.exploreModule === m.id ? "active" : ""}" data-mod="${m.id}">
+        <span class="mod-ico">${m.icon}</span>
+        <span class="mod-name">${m.short}</span>
+        <em class="mod-cnt">${m.count}</em>
+      </button>`
+    )
+    .join("");
 
-  $$("#exploreChannelTabs .channel-tab").forEach((b) => {
-    b.classList.toggle("active", b.dataset.fmt === state.exploreFormat);
-  });
-  $$("#exploreStarPills .star-pill").forEach((b) => {
-    b.classList.toggle("active", Number(b.dataset.stars) === state.exploreStars);
-  });
-
-  $("#exploreTopicPills").innerHTML = [
-    `<button class="topic-pill ${state.exploreTopic === "all" ? "active" : ""}" data-t="all">🌐 全部話題</button>`,
-    ...state.topics.map(
-      (t) =>
-        `<button class="topic-pill ${state.exploreTopic === t.id ? "active" : ""}" data-t="${t.id}">${t.icon} ${t.name_zh}</button>`
-    ),
-  ].join("");
-
-  $$("#exploreTopicPills .topic-pill").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.exploreTopic = btn.dataset.t;
+  $$("#exploreModuleStrip .mod-tab").forEach((b) => {
+    b.addEventListener("click", () => {
+      state.exploreModule = b.dataset.mod;
+      state.exploreCreator = "all";
+      state.exploreTag = "all";
+      state.exploreStars = 0;
+      state.exploreMastery = "all";
       loadExplore();
     });
   });
 
-  state.lessons = window.ShadowEngine.listLessons(state.exploreTopic, state.exploreFormat, state.exploreStars);
+  const activeMod = modules.find((m) => m.id === state.exploreModule) || modules[0];
+  $("#exploreModuleBanner").innerHTML = `
+    <strong>${activeMod.icon} ${activeMod.name}</strong>
+    <span class="muted">${activeMod.desc}</span>
+  `;
+
+  const isHf = state.exploreModule === "high_freq";
+  $("#videoCatalogSection").classList.toggle("hidden", isHf);
+  $("#highFreqSection").classList.toggle("hidden", !isHf);
+
+  if (isHf) {
+    renderHighFreqSection();
+    return;
+  }
+
+  // Dynamic multi-row facets: Creator x Topic Tag x Stars x Mastery
+  const facets = window.ShadowEngine.getFilterFacets(state.exploreModule);
+
+  $("#facetCreatorPills").innerHTML = [
+    `<button class="f-pill ${state.exploreCreator === "all" ? "active" : ""}" data-c="all">全部博主</button>`,
+    ...facets.creators.map(
+      (c) => `<button class="f-pill ${state.exploreCreator === c.name ? "active" : ""}" data-c="${escapeHtml(c.name)}">${escapeHtml(c.name)} (${c.count})</button>`
+    ),
+  ].join("");
+  $$("#facetCreatorPills .f-pill").forEach((b) => {
+    b.addEventListener("click", () => {
+      state.exploreCreator = b.dataset.c;
+      loadExplore();
+    });
+  });
+
+  $("#facetTagPills").innerHTML = [
+    `<button class="f-pill ${state.exploreTag === "all" ? "active" : ""}" data-tg="all">全部話題</button>`,
+    ...facets.tags.map(
+      (t) => `<button class="f-pill ${state.exploreTag === t.name ? "active" : ""}" data-tg="${escapeHtml(t.name)}">#${escapeHtml(t.name)} (${t.count})</button>`
+    ),
+  ].join("");
+  $$("#facetTagPills .f-pill").forEach((b) => {
+    b.addEventListener("click", () => {
+      state.exploreTag = b.dataset.tg;
+      loadExplore();
+    });
+  });
+
+  $$("#facetStarPills .f-pill").forEach((b) => {
+    b.classList.toggle("active", Number(b.dataset.stars) === state.exploreStars);
+  });
+  $$("#facetMasteryPills .f-pill").forEach((b) => {
+    b.classList.toggle("active", b.dataset.mastery === state.exploreMastery);
+  });
+
+  state.lessons = window.ShadowEngine.listLessons({
+    module: state.exploreModule,
+    creator: state.exploreCreator,
+    tag: state.exploreTag,
+    stars: state.exploreStars,
+    mastery: state.exploreMastery,
+  });
   renderExploreGrid();
+}
+
+function renderHighFreqSection() {
+  const res = window.ShadowEngine.getHighFreqExpressions(state.hfCategory, state.hfQuery);
+  $("#hfCategoryPills").innerHTML = [
+    `<button class="f-pill ${state.hfCategory === "all" ? "active" : ""}" data-cat="all">全部 (${res.total})</button>`,
+    ...res.categories.map(
+      (cat) => `<button class="f-pill ${state.hfCategory === cat ? "active" : ""}" data-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`
+    ),
+  ].join("");
+
+  $$("#hfCategoryPills .f-pill").forEach((b) => {
+    b.addEventListener("click", () => {
+      state.hfCategory = b.dataset.cat;
+      renderHighFreqSection();
+    });
+  });
+
+  const grid = $("#hfCardsGrid");
+  if (!res.items.length) {
+    grid.innerHTML = `<div class="empty-state">找不到符合關鍵字的高頻表達，換個詞搜尋看看！</div>`;
+    return;
+  }
+
+  grid.innerHTML = res.items
+    .map(
+      (x) => `
+      <div class="hf-card">
+        <div class="hf-top">
+          <span class="topic-chip">${escapeHtml(x.category)}</span>
+          <div style="display:flex; gap:6px;">
+            <button class="ghost-btn sm hf-speak-btn" data-text="${escapeHtml(x.phrase)}">🔊 發音</button>
+            <button class="srs-toggle-btn ${x.in_srs ? "saved" : ""}" data-hfid="${x.id}">
+              ${x.in_srs ? "⭐ 已收 SRS" : "☆ 收進 SRS"}
+            </button>
+          </div>
+        </div>
+        <div class="hf-phrase">${escapeHtml(x.phrase)}</div>
+        <div style="font-weight:700; font-size:14px;">${escapeHtml(x.meaning_zh)}</div>
+        <div class="contrast-line">別再直譯：<s>${escapeHtml(x.chinglish)}</s></div>
+        <div class="speech-tip">🗣️ 連音提示：${escapeHtml(x.tip)}</div>
+        <div class="hf-example">
+          <div><b>例：</b>${escapeHtml(x.example)} <button class="inline-speak" data-text="${escapeHtml(x.example)}">🔊</button></div>
+          <div class="muted" style="font-size:12px;">${escapeHtml(x.example_zh)}</div>
+        </div>
+      </div>`
+    )
+    .join("");
+
+  $$("#hfCardsGrid .hf-speak-btn, #hfCardsGrid .inline-speak").forEach((btn) => {
+    btn.addEventListener("click", () => speakNative(btn.dataset.text));
+  });
+  $$("#hfCardsGrid .srs-toggle-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const r = window.ShadowEngine.toggleHighFreqSrs(btn.dataset.hfid);
+      updateDueBadges(window.ShadowEngine.getDueSrs().due_count);
+      renderHighFreqSection();
+      showToast(r.in_srs ? "⭐ 已加入 SRS 間隔重複記憶庫！" : "已從複習庫移除");
+    });
+  });
 }
 
 function renderExploreGrid() {
   const grid = $("#exploreLessonGrid");
   if (!state.lessons.length) {
-    grid.innerHTML = `<div class="empty-state">目前篩選條件下沒有符合的課程，試著切換話題或星等，或展開下方自訂匯入 YouTube 影片！</div>`;
+    grid.innerHTML = `<div class="empty-state">目前篩選條件下沒有符合的課程，試著放寬「博主 / 話題 / 星等」條件，或展開下方自訂匯入 YouTube 影片！</div>`;
     return;
   }
   grid.innerHTML = state.lessons
     .map((l) => {
-      const tMeta = state.topicMap[l.topic] || { icon: "🎬", name_zh: l.topic };
+      const tagsHtml = (l.tags || []).slice(0, 3).map((tg) => `<span class="topic-chip">#${escapeHtml(tg)}</span>`).join("");
       return `
         <article class="lesson-card" data-id="${l.id}">
           <div class="lesson-card-thumb">
             <img src="${ytThumb(l.youtube_id)}" alt="${escapeHtml(l.title)}" loading="lazy" />
             <div class="card-thumb-badges">
-              ${formatBadge(l.format)}
+              ${moduleBadge(l.module)}
               <span class="star-badge">${starsText(l.stars)}</span>
             </div>
           </div>
           <div class="lesson-card-body">
             <div class="lesson-card-meta">
-              <span class="topic-chip">${tMeta.icon} ${escapeHtml(l.subtopic || tMeta.name_zh)}</span>
-              <span class="diff-chip">${escapeHtml(l.difficulty)} · ${l.duration_sec}s</span>
+              ${tagsHtml}
               <span class="mastery-chip ${l.mastery_status}">${masteryLabel(l.mastery_status)}</span>
             </div>
             <div class="lesson-card-title">${escapeHtml(l.title)}</div>
-            <p class="muted" style="font-size:12px;">🎙️ ${escapeHtml(l.channel)} · ${l.chunk_count} 個道地語塊 · ${l.line_count} 句</p>
+            <p class="muted" style="font-size:12px;">👤 ${escapeHtml(l.creator || l.channel)} · ${l.duration_sec}s · ${l.chunk_count} 語塊</p>
           </div>
         </article>
       `;
@@ -347,8 +479,9 @@ async function handleImportSubmit(e) {
   const btn = $("#importSubmitBtn");
   const fb = $("#importFeedback");
   const url = $("#ytUrlInput").value.trim();
-  const format = $("#importFormatSelect").value;
+  const module = $("#importModuleSelect").value;
   const topic = $("#importTopicSelect").value;
+  const customTags = $("#importCustomTags").value.trim();
   const transcriptText = $("#importTranscriptInput").value.trim();
 
   btn.disabled = true;
@@ -356,12 +489,15 @@ async function handleImportSubmit(e) {
   fb.classList.add("hidden");
 
   try {
-    const lesson = await window.ShadowEngine.importLesson({ url, topic, format, stars: 2, transcriptText, startSec: 0 });
+    const lesson = await window.ShadowEngine.importLesson({ url, topic, module, stars: 2, customTags, transcriptText, startSec: 0 });
     fb.textContent = `✅ 建立成功！已切分 ${lesson.lines.length} 句與 ${lesson.chunks.length} 個語塊（${lesson.analyzed_by === "gemini" ? "Gemini AI 深度拆解" : "本地規則模式"}）。`;
     fb.className = "import-feedback ok";
     $("#ytUrlInput").value = "";
+    $("#importCustomTags").value = "";
     $("#importTranscriptInput").value = "";
-    state.exploreFormat = format;
+    state.exploreModule = module;
+    state.exploreCreator = "all";
+    state.exploreTag = "all";
     loadExplore();
     setTimeout(() => openLesson(lesson.id), 650);
   } catch (err) {
@@ -999,7 +1135,10 @@ function renderSrsDeck() {
     </div>`;
 
   let outputPassed = false;
-  $("#btnPlaySrsClip")?.addEventListener("click", () => playSrsClip(card.youtube_id, card.start_sec, card.end_sec));
+  $("#btnPlaySrsClip")?.addEventListener("click", () => {
+    if (card.youtube_id) playSrsClip(card.youtube_id, card.start_sec, card.end_sec);
+    else speakNative(card.context_sentence || card.phrase);
+  });
   $("#btnSrsDictate")?.addEventListener("click", () => dictateIntoInput($("#srsAnswerInput")));
 
   $("#btnCheckSrsAns")?.addEventListener("click", () => {
@@ -1197,24 +1336,30 @@ function init() {
   $$(".nav-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
   $$("#todayChannelToggle .ch-mini-btn").forEach((b) => {
     b.addEventListener("click", () => {
-      state.todayFormat = b.dataset.fmt;
+      state.todayModule = b.dataset.mod;
       $$("#todayChannelToggle .ch-mini-btn").forEach((x) => x.classList.toggle("active", x === b));
       loadToday();
     });
   });
-  $$("#exploreChannelTabs .channel-tab").forEach((b) => {
-    b.addEventListener("click", () => {
-      state.exploreFormat = b.dataset.fmt;
-      state.exploreTopic = "all";
-      state.exploreStars = 0;
-      loadExplore();
-    });
-  });
-  $$("#exploreStarPills .star-pill").forEach((b) => {
+  $$("#facetStarPills .f-pill").forEach((b) => {
     b.addEventListener("click", () => {
       state.exploreStars = Number(b.dataset.stars);
       loadExplore();
     });
+  });
+  $$("#facetMasteryPills .f-pill").forEach((b) => {
+    b.addEventListener("click", () => {
+      state.exploreMastery = b.dataset.mastery;
+      loadExplore();
+    });
+  });
+  $("#hfSearchInput").addEventListener("input", (e) => {
+    state.hfQuery = e.target.value;
+    renderHighFreqSection();
+  });
+  $("#quickHighFreqTile").addEventListener("click", () => {
+    state.exploreModule = "high_freq";
+    switchTab("explore");
   });
   $("#quickReviewTile").addEventListener("click", () => switchTab("review"));
   $("#quickImportTile").addEventListener("click", () => {
