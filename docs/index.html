@@ -90,8 +90,11 @@
           </div>
 
           <div class="section-head">
-            <h2>✨ 今日為你推薦（主題均衡推播）</h2>
-            <button class="text-link" id="goExploreLink">逛全部 6 大主題 →</button>
+            <h2>✨ 今日精選推播</h2>
+            <div class="channel-mini-toggle" id="todayChannelToggle">
+              <button class="ch-mini-btn active" data-fmt="vlog">🎬 生活 Vlog</button>
+              <button class="ch-mini-btn" data-fmt="ted">🎓 TED 演講</button>
+            </div>
           </div>
           <div id="dailyPickContainer" class="daily-pick-card">
             <div class="skeleton-box">載入今日推薦中…</div>
@@ -129,39 +132,71 @@
 
         <!-- TAB 2: EXPLORE & IMPORT -->
         <section id="tab-explore" class="tab-view">
-          <div class="import-panel">
-            <div class="import-head">
-              <div>
-                <h2>➕ 匯入任意 YouTube 影片變成跟讀課</h2>
-                <p class="muted">純靜態網頁也能輕鬆自建課！在 YouTube 影片說明欄點「顯示逐字稿」複製 1～2 分鐘貼在下方，系統會自動辨識時間軸並拆解道地表達。</p>
-              </div>
-              <span class="ai-status-pill" id="importAiBadge">免費規則模式</span>
-            </div>
-            <form id="importForm" class="import-form">
-              <div class="form-row multi-2">
-                <input type="text" id="ytUrlInput" placeholder="1. 貼上 YouTube 網址，例如 https://www.youtube.com/watch?v=..." required />
-                <select id="importTopicSelect">
-                  <option value="daily">☕ 日常與生活</option>
-                  <option value="travel">✈️ 旅遊與文化</option>
-                  <option value="economics">📈 經濟與商業</option>
-                  <option value="science">🔬 科學與健康</option>
-                  <option value="tech">💻 科技與創新</option>
-                  <option value="interviews">🎙️ 觀點與訪談</option>
-                </select>
-              </div>
-              <div class="form-row">
-                <textarea id="importTranscriptInput" rows="4" placeholder="2. 貼上該片段的英文逐字稿（直接從 YouTube「顯示逐字稿」複製即可，支援 0:16 時間軸格式，或純英文句子也能自動切分！）" required></textarea>
-              </div>
-              <div class="form-row" style="display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap;">
-                <small class="muted">💡 在「設定」貼上免費 Gemini API Key，匯入時會自動生成逐句中文翻譯＋深度語塊解析！</small>
-                <button type="submit" class="primary-btn" id="importSubmitBtn">✨ 解析並建立跟讀課</button>
-              </div>
-              <div id="importFeedback" class="import-feedback hidden"></div>
-            </form>
+          <!-- Two-Channel Mode Switcher: Everyday Vlogs vs TED Talks -->
+          <div class="channel-tabs" id="exploreChannelTabs">
+            <button class="channel-tab active" data-fmt="vlog">
+              <span>🎬 生活實境 Vlog & 對談</span>
+              <small id="vlogTabCount">6 堂 · 最道地日常</small>
+            </button>
+            <button class="channel-tab" data-fmt="ted">
+              <span>🎓 TED 演講 & 深度知識</span>
+              <small id="tedTabCount">6 堂 · 邏輯與科普</small>
+            </button>
+            <button class="channel-tab" data-fmt="all">
+              <span>🌐 全部題材</span>
+              <small id="allTabCount">12 堂全覽</small>
+            </button>
           </div>
 
-          <div class="topic-pills" id="exploreTopicPills"></div>
+          <div class="filter-toolbar">
+            <div class="topic-pills" id="exploreTopicPills"></div>
+            <div class="star-pills" id="exploreStarPills">
+              <button class="star-pill active" data-stars="0">全部難度</button>
+              <button class="star-pill" data-stars="1">⭐️ 入門生活</button>
+              <button class="star-pill" data-stars="2">⭐️⭐️ 進階自然</button>
+              <button class="star-pill" data-stars="3">⭐️⭐️⭐️ 母語快節奏</button>
+            </div>
+          </div>
+
           <div class="lesson-grid" id="exploreLessonGrid"></div>
+
+          <details class="import-collapsible">
+            <summary>➕ 自訂匯入任意 YouTube Vlog 或影片逐字稿（點此展開）</summary>
+            <div class="import-panel" style="margin-top:12px; margin-bottom:0;">
+              <div class="import-head">
+                <div>
+                  <h2>➕ 貼上 YouTube 連結與逐字稿變成跟讀課</h2>
+                  <p class="muted">在 YouTube 影片說明欄點「顯示逐字稿」複製 1～2 分鐘貼在下方，系統會自動辨識時間軸並拆解道地表達。</p>
+                </div>
+                <span class="ai-status-pill" id="importAiBadge">免費規則模式</span>
+              </div>
+              <form id="importForm" class="import-form">
+                <div class="form-row multi-3">
+                  <input type="text" id="ytUrlInput" placeholder="1. 貼上 YouTube 網址，例如 https://www.youtube.com/watch?v=..." required />
+                  <select id="importFormatSelect">
+                    <option value="vlog">🎬 生活實境 Vlog / 對談</option>
+                    <option value="ted">🎓 TED 演講 / 深度知識</option>
+                  </select>
+                  <select id="importTopicSelect">
+                    <option value="daily">☕ 日常與生活</option>
+                    <option value="travel">✈️ 旅遊與美食</option>
+                    <option value="economics">📈 經濟與商業</option>
+                    <option value="science">🔬 科學與健康</option>
+                    <option value="tech">💻 科技與創新</option>
+                    <option value="interviews">🎙️ 雙人對談與訪談</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <textarea id="importTranscriptInput" rows="4" placeholder="2. 貼上該片段的英文逐字稿（支援 YouTube 0:16 時間軸格式，或純英文句子也能自動切分！）" required></textarea>
+                </div>
+                <div class="form-row" style="display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap;">
+                  <small class="muted">💡 在「設定」填入免費 Gemini API Key 可自動生成逐句中文翻譯＋深度語塊解析</small>
+                  <button type="submit" class="primary-btn" id="importSubmitBtn">✨ 解析並建立跟讀課</button>
+                </div>
+                <div id="importFeedback" class="import-feedback hidden"></div>
+              </form>
+            </div>
+          </details>
         </section>
 
         <!-- TAB 3: SHADOWING STUDIO -->
