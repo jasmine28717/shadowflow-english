@@ -1033,6 +1033,183 @@ ${JSON.stringify(compact)}
       return { due, all, due_count: due.length, total_count: all.length };
     },
 
+    /**
+     * Unified Practice Pool for "口說實戰" — covers EVERY expression across all 27+ lessons
+     * AND all 36 high-frequency expressions (~140+ items total), seamlessly synced with SM-2!
+     */
+    getPracticePool({ scope = "all", topic = "all" } = {}) {
+      const db = loadDB();
+      const now = Date.now();
+      const srsByKey = {};
+      db.srsCards.forEach((c) => {
+        srsByKey[c.phrase.toLowerCase().trim()] = c;
+      });
+
+      const items = [];
+      const seen = new Set();
+
+      // 1. All chunks from all lessons (curated + user imported)
+      db.lessons.forEach((l) => {
+        const lineMap = Object.fromEntries((l.lines || []).map((ln) => [ln.seq, ln]));
+        (l.chunks || []).forEach((ch) => {
+          const key = (ch.phrase || "").toLowerCase().trim();
+          if (!key || seen.has(key)) return;
+          seen.add(key);
+          const refLine = lineMap[ch.line_seq];
+          const srs = srsByKey[key] || null;
+          items.push({
+            key,
+            card_id: srs ? srs.id : null,
+            chunk_id: ch.id,
+            hf_id: null,
+            lesson_id: l.id,
+            youtube_id: l.youtube_id,
+            source_label: l.creator || l.channel || "Vlog",
+            phrase: ch.phrase,
+            meaning_zh: ch.meaning_zh,
+            chinglish_contrast: ch.chinglish_contrast || "",
+            context_sentence: refLine?.text_en || ch.example_en || ch.phrase,
+            connected_speech: ch.connected_speech || "",
+            example_en: ch.example_en || refLine?.text_en || "",
+            example_zh: ch.example_zh || "",
+            start_sec: ch.start_sec || l.start_sec || 0,
+            end_sec: ch.end_sec || l.end_sec || 0,
+            topic: l.topic || "daily",
+            in_srs: Boolean(srs),
+            is_due: srs ? new Date(srs.due_at).getTime() <= now : false,
+            is_weak: srs ? (srs.repetitions === 0 && srs.last_reviewed_at !== null) : false,
+            repetitions: srs ? srs.repetitions : 0,
+            interval_days: srs ? srs.interval_days : 0,
+            mastery_level: srs ? classifyChunkMastery(srs.repetitions, srs.output_passed) : "new",
+          });
+        });
+      });
+
+      // 2. All 36 High-Frequency Spoken Expressions
+      (window.SHADOWFLOW_HIGH_FREQ || []).forEach((hf) => {
+        const key = (hf.phrase || "").toLowerCase().trim();
+        if (!key || seen.has(key)) return;
+        seen.add(key);
+        const srs = srsByKey[key] || null;
+        items.push({
+          key,
+          card_id: srs ? srs.id : null,
+          chunk_id: null,
+          hf_id: hf.id,
+          lesson_id: 0,
+          youtube_id: "",
+          source_label: hf.category,
+          phrase: hf.phrase,
+          meaning_zh: hf.meaning_zh,
+          chinglish_contrast: hf.chinglish || "",
+          context_sentence: hf.example,
+          connected_speech: hf.tip || "",
+          example_en: hf.example,
+          example_zh: hf.example_zh || "",
+          start_sec: 0,
+          end_sec: 0,
+          topic: hf.topic || "daily",
+          in_srs: Boolean(srs),
+          is_due: srs ? new Date(srs.due_at).getTime() <= now : false,
+          is_weak: srs ? (srs.repetitions === 0 && srs.last_reviewed_at !== null) : false,
+          repetitions: srs ? srs.repetitions : 0,
+          interval_days: srs ? srs.interval_days : 0,
+          mastery_level: srs ? classifyChunkMastery(srs.repetitions, srs.output_passed) : "new",
+        });
+      });
+
+      const byTopic = items.filter((x) => topic === "all" || x.topic === topic);
+      const dueList = byTopic.filter((x) => x.is_due || x.is_weak);
+      const savedList = byTopic.filter((x) => x.in_srs);
+
+      let pool = byTopic;
+      if (scope === "due") pool = dueList;
+      else if (scope === "saved") pool = savedList;
+
+      return {
+        pool,
+        total_all: items.length,
+        topic_count: byTopic.length,
+        due_count: dueList.length,
+        saved_count: savedList.length,
+      };
+    },
+
+    /**
+     * Record a practice attempt for ANY item in the full catalog.
+     * Automatically enrolls & schedules it in SM-2 silently behind the scenes!
+     */
+    recordPracticeAttempt(item, quality, passed = false) {
+      const db = loadDB();
+      const key = (item.phrase || "").toLowerCase().trim();
+      let card = db.srsCards.find((c) => c.phrase.toLowerCase().trim() === key);
+
+      if (!card) {
+        card = {
+          id: db.nextIds.card++,
+          chunk_id: item.chunk_id || null,
+          hf_id: item.hf_id || null,
+          lesson_id: item.lesson_id || 0,
+          youtube_id: item.youtube_id || "",
+          phrase: item.phrase,
+          meaning_zh: item.meaning_zh,
+          chinglish_contrast: item.chinglish_contrast || "",
+          context_sentence: item.context_sentence || item.phrase,
+          connected_speech: item.connected_speech || "",
+          start_sec: item.start_sec || 0,
+          end_sec: item.end_sec || 0,
+          topic: item.topic || "daily",
+          ease_factor: 2.5,
+          interval_days: 0,
+          repetitions: 0,
+          output_passed: 0,
+          due_at: nowIso(),
+          last_reviewed_at: null,
+        };
+        db.srsCards.push(card);
+        if (item.hf_id && Array.isArray(db.savedHighFreqIds) && !db.savedHighFreqIds.includes(item.hf_id)) {
+          db.savedHighFreqIds.push(item.hf_id);
+        }
+      }
+
+      const next = computeSM2(quality, card.ease_factor, card.interval_days, card.repetitions);
+      card.ease_factor = next.ease_factor;
+      card.interval_days = next.interval_days;
+      card.repetitions = next.repetitions;
+      card.due_at = next.due_at;
+      card.last_reviewed_at = nowIso();
+      if (passed) card.output_passed = (card.output_passed || 0) + 1;
+
+      logActivity(db, card.lesson_id || null, card.topic, "speaking_drill", quality * 25, 30);
+      saveDB(db);
+
+      return {
+        card_id: card.id,
+        interval_days: card.interval_days,
+        repetitions: card.repetitions,
+        mastery_level: classifyChunkMastery(card.repetitions, card.output_passed),
+      };
+    },
+
+    checkSpokenAnswer(expectedPhrase, spokenText) {
+      const cleanExpected = String(expectedPhrase || "")
+        .replace(/\s*\+\s*v-ing/gi, "")
+        .replace(/\.\.\./g, "")
+        .trim();
+      const diff = computeShadowingDiff(cleanExpected, spokenText || "");
+      const norm = (s) => s.toLowerCase().replace(/[^a-z0-9'\s]/g, " ").replace(/\s+/g, " ").trim();
+      const expN = norm(cleanExpected);
+      const spkN = norm(spokenText || "");
+      const exactSub = Boolean(expN && spkN.includes(expN));
+      const score = exactSub ? 100 : diff.score;
+      return {
+        passed: exactSub || score >= 72,
+        score,
+        tokens: diff.tokens,
+        cleanExpected,
+      };
+    },
+
     reviewSrsCard(cardId, quality, outputPassed = false) {
       const db = loadDB();
       const card = db.srsCards.find((c) => c.id === Number(cardId));
