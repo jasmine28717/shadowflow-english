@@ -17,11 +17,12 @@ const state = {
   hfCategory: "all",
   hfQuery: "",
   lesson: null,
-  stage: 1,
+  studioTab: "lyrics", // 'lyrics' | 'practice'
+  subMode: "bilingual", // 'blind' | 'bilingual' | 'en' | 'cloze'
+  expandedChunkKey: null,
   currentLineIdx: 0,
   loopEnabled: false,
   speedIdx: 2,
-  maskMode: "chunks",
   ytReady: false,
   ytPlayer: null,
   srsYtPlayer: null,
@@ -149,7 +150,7 @@ function startSyncPolling() {
     const lines = state.lesson.lines || [];
     if (!lines.length) return;
 
-    if (state.loopEnabled && state.stage !== 1) {
+    if (state.loopEnabled) {
       const activeLine = lines[state.currentLineIdx];
       if (activeLine && t >= activeLine.end_sec + 0.12) {
         state.ytPlayer.seekTo(activeLine.start_sec, true);
@@ -157,7 +158,7 @@ function startSyncPolling() {
       }
     }
 
-    if (state.stage === 1 && t >= state.lesson.end_sec + 0.3) {
+    if (state.subMode === "blind" && t >= state.lesson.end_sec + 0.3) {
       state.ytPlayer.pauseVideo();
       return;
     }
@@ -563,7 +564,7 @@ async function handleImportSubmit(e) {
   }
 }
 
-// ---------- TAB 3: SHADOWING STUDIO ----------
+// ---------- TAB 3: UNIFIED MINIMALIST SHADOWING STUDIO ----------
 
 function openLesson(lessonId) {
   const lesson = window.ShadowEngine.getLesson(lessonId);
@@ -573,17 +574,21 @@ function openLesson(lessonId) {
   state.currentLineIdx = 0;
   state.loopEnabled = false;
   state.lastRecordingUrl = null;
-  $("#btnLoopToggle").textContent = "🔁 循環:關";
+  state.studioTab = "lyrics";
+  state.subMode = "bilingual";
+  state.expandedChunkKey = null;
+
+  $("#btnLoopToggle").textContent = "🔁 循環";
   $("#btnLoopToggle").classList.remove("active");
-  $("#btnCompareAudio").disabled = true;
+  $("#btnCompareAudio").classList.add("hidden");
   $("#shadowResultBox").classList.add("hidden");
   $("#outputEvalResult").classList.add("hidden");
   $("#outputUserInput").value = "";
 
-  const resumeStage = lesson.stage_completed >= 2 ? Math.min(4, lesson.stage_completed) : 1;
   switchTab("studio");
   renderStudioHeader();
-  setStudioStage(resumeStage);
+  setStudioTab("lyrics");
+  setSubMode("bilingual");
   mountStudioPlayer(lesson.youtube_id, lesson.start_sec);
 }
 
@@ -593,64 +598,205 @@ function renderStudioHeader() {
   $("#studioEmpty").classList.add("hidden");
   $("#studioWorkspace").classList.remove("hidden");
 
-  const tMeta = state.topicMap[l.topic] || { icon: "🎯", name_zh: l.topic };
-  $("#studioTopicChip").textContent = `${tMeta.icon} ${tMeta.name_zh}`;
-  $("#studioDiffChip").textContent = `${l.difficulty} · ${l.duration_sec}s`;
+  $("#studioTopicChip").textContent = l.creator || l.channel || "YouTube";
+  $("#studioDiffChip").textContent = `${starsText(l.stars)} · ${l.duration_sec}s`;
   const mChip = $("#studioMasteryChip");
   mChip.textContent = masteryLabel(l.mastery_status);
   mChip.className = `mastery-chip ${l.mastery_status}`;
   $("#studioTitle").textContent = l.title;
   $("#studioWhyAuthentic").textContent = l.why_authentic || l.summary_zh;
 
-  $$("#stageStepper .stage-pill").forEach((pill) => {
-    const s = Number(pill.dataset.stage);
-    pill.classList.toggle("done", s <= l.stage_completed);
-  });
-
-  renderStage1Gist();
-  renderStage2Deconstruct();
-  renderStage3Shadowing();
-  renderStage4Output();
+  renderUnifiedTranscript();
+  renderPracticeSubtab();
 }
 
-function setStudioStage(stageNum) {
-  state.stage = stageNum;
-  $$("#stageStepper .stage-pill").forEach((p) => {
-    p.classList.toggle("active", Number(p.dataset.stage) === stageNum);
-  });
-  [1, 2, 3, 4].forEach((n) => {
-    $(`#stagePanel-${n}`).classList.toggle("hidden", n !== stageNum);
-  });
-  $("#blindOverlay").classList.toggle("hidden", stageNum !== 1);
-  $("#shadowControlDock").classList.toggle("hidden", stageNum === 1);
-  highlightActiveLine();
+function setStudioTab(tabName) {
+  state.studioTab = tabName;
+  $$("#studioSubtabs .subtab-btn").forEach((b) => b.classList.toggle("active", b.dataset.stab === tabName));
+  $("#studioTab-lyrics").classList.toggle("hidden", tabName !== "lyrics");
+  $("#studioTab-practice").classList.toggle("hidden", tabName !== "practice");
 }
 
-function renderStage1Gist() {
-  const qs = state.lesson.gist_questions || [];
-  const box = $("#gistQuizList");
-  if (!qs.length) {
-    box.innerHTML = `<p class="muted">盲聽完畢後直接點擊下方按鈕進入 Stage 2 道地解構！</p>`;
-    return;
-  }
-  box.innerHTML = qs
-    .map(
-      (q, qi) => `
-      <div class="quiz-q" data-qi="${qi}">
-        <div class="quiz-q-title">Q${qi + 1}. ${escapeHtml(q.question)}</div>
-        ${q.options
-          .map(
-            (opt, oi) => `
-          <label class="quiz-opt" data-oi="${oi}">
-            <input type="radio" name="gist_q_${qi}" value="${oi}" />
-            <span>${escapeHtml(opt)}</span>
-          </label>`
-          )
-          .join("")}
-        <div class="quiz-exp hidden" id="gistExp_${qi}">💡 ${escapeHtml(q.explanation || "")}</div>
-      </div>`
-    )
+function setSubMode(mode) {
+  state.subMode = mode;
+  $$("#subModePills .sm-pill").forEach((b) => b.classList.toggle("active", b.dataset.submode === mode));
+  $("#blindModeCard").classList.toggle("hidden", mode !== "blind");
+  $("#unifiedTranscriptList").classList.toggle("hidden", mode === "blind");
+  if (mode !== "blind") renderUnifiedTranscript();
+}
+
+function highlightChunksInteractive(text, chunks, lineIdx) {
+  let html = escapeHtml(text);
+  (chunks || []).forEach((c, ci) => {
+    const clean = c.phrase.replace(/\s*\+\s*V-ing/i, "").trim();
+    if (!clean || clean.length < 3) return;
+    const re = new RegExp(`(${clean.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "ig");
+    html = html.replace(re, `<span class="inline-chunk tap-chunk" data-lidx="${lineIdx}" data-cidx="${ci}" title="點擊看道地解析">$1</span>`);
+  });
+  return html;
+}
+
+function renderUnifiedTranscript() {
+  const l = state.lesson;
+  if (!l) return;
+  const lines = l.lines || [];
+  const chunks = l.chunks || [];
+  const doneCount = lines.filter((x) => x.best_score >= 70).length;
+  $("#studioProgressLbl").textContent = `已達標 ${doneCount} / ${lines.length} 句`;
+
+  const phraseWords = new Set(
+    chunks.flatMap((c) => c.phrase.toLowerCase().replace(/\+\s*v-ing/gi, "").split(/[^a-z']+/).filter((w) => w.length > 2))
+  );
+
+  $("#unifiedTranscriptList").innerHTML = lines
+    .map((ln, idx) => {
+      let enHtml = "";
+      if (state.subMode === "cloze") {
+        enHtml = ln.text_en
+          .split(/(\s+)/)
+          .map((token) => {
+            if (/^\s+$/.test(token)) return token;
+            const clean = token.toLowerCase().replace(/[^a-z']/g, "");
+            return phraseWords.has(clean)
+              ? `<span class="masked-word" title="點擊偷看">${escapeHtml(token)}</span>`
+              : escapeHtml(token);
+          })
+          .join("");
+      } else {
+        enHtml = highlightChunksInteractive(ln.text_en, chunks, idx);
+      }
+
+      // Check if an inline chunk popover is expanded for this sentence
+      let inlineCardHtml = "";
+      if (state.expandedChunkKey && state.expandedChunkKey.startsWith(`${idx}:`)) {
+        const ci = Number(state.expandedChunkKey.split(":")[1]);
+        const c = chunks[ci];
+        if (c) {
+          inlineCardHtml = `
+            <div class="inline-popover" onclick="event.stopPropagation()">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <b style="color:var(--ink);">${escapeHtml(c.phrase)}</b>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <button class="ghost-btn sm pop-speak" data-txt="${escapeHtml(c.phrase)}">🔊</button>
+                  <button class="icon-btn pop-close" style="width:26px;height:26px;font-size:12px;">✕</button>
+                </div>
+              </div>
+              <div style="font-size:13.5px; font-weight:600; margin-top:3px;">${escapeHtml(c.meaning_zh)}</div>
+              ${c.chinglish_contrast ? `<div class="contrast-line">避免直譯：<s>${escapeHtml(c.chinglish_contrast)}</s></div>` : ""}
+              ${c.connected_speech ? `<div class="speech-tip" style="margin-top:4px;">🗣️ ${escapeHtml(c.connected_speech)}</div>` : ""}
+            </div>`;
+        }
+      }
+
+      return `
+        <div class="t-line ${idx === state.currentLineIdx ? "active" : ""}" data-idx="${idx}">
+          <div class="t-line-top">
+            <span class="t-time">${fmtSec(ln.start_sec)}</span>
+            ${ln.best_score > 0 ? `<span class="t-score-badge">${Math.round(ln.best_score)}%</span>` : ""}
+          </div>
+          <div class="t-en">${enHtml}</div>
+          ${state.subMode === "bilingual" && ln.text_zh ? `<div class="t-zh">${escapeHtml(ln.text_zh)}</div>` : ""}
+          ${state.subMode === "bilingual" && ln.phonetic_tip ? `<div class="t-tip">🗣️ ${escapeHtml(ln.phonetic_tip)}</div>` : ""}
+          ${inlineCardHtml}
+        </div>`;
+    })
     .join("");
+
+  $$("#unifiedTranscriptList .t-line").forEach((el) => {
+    el.addEventListener("click", () => jumpToLine(Number(el.dataset.idx), true));
+  });
+  $$("#unifiedTranscriptList .tap-chunk").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const key = `${el.dataset.lidx}:${el.dataset.cidx}`;
+      state.expandedChunkKey = state.expandedChunkKey === key ? null : key;
+      renderUnifiedTranscript();
+    });
+  });
+  $$("#unifiedTranscriptList .masked-word").forEach((mw) => {
+    mw.addEventListener("click", (e) => {
+      e.stopPropagation();
+      mw.classList.toggle("revealed");
+    });
+  });
+  $$("#unifiedTranscriptList .pop-speak").forEach((b) => {
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      speakNative(b.dataset.txt.replace(/\s*\+\s*v-ing/gi, ""));
+    });
+  });
+  $$("#unifiedTranscriptList .pop-close").forEach((b) => {
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      state.expandedChunkKey = null;
+      renderUnifiedTranscript();
+    });
+  });
+}
+
+function renderPracticeSubtab() {
+  const l = state.lesson;
+  if (!l) return;
+  const chunks = l.chunks || [];
+
+  $("#chunkCardsList").innerHTML = chunks.length
+    ? chunks
+        .map(
+          (c) => `
+        <div class="chunk-card">
+          <div class="chunk-top">
+            <div>
+              <span class="chunk-phrase">${escapeHtml(c.phrase)}</span>
+              <span class="reg-tag">${escapeHtml(c.register_tag)}</span>
+            </div>
+            <button class="ghost-btn sm chunk-speak-btn" data-text="${escapeHtml(c.phrase)}">🔊 發音</button>
+          </div>
+          <div style="font-size:14px; font-weight:600;">${escapeHtml(c.meaning_zh)}</div>
+          ${c.chinglish_contrast ? `<div class="contrast-line">避免中式直譯：<s>${escapeHtml(c.chinglish_contrast)}</s> → <b>${escapeHtml(c.phrase)}</b></div>` : ""}
+          ${c.connected_speech ? `<div class="speech-tip">🗣️ 連音/重音：${escapeHtml(c.connected_speech)}</div>` : ""}
+          ${c.example_en ? `<div style="font-size:12.5px; color:var(--ink-secondary);">例：${escapeHtml(c.example_en)}<br/><span class="muted">${escapeHtml(c.example_zh || "")}</span></div>` : ""}
+        </div>`
+        )
+        .join("")
+    : `<p class="muted">本課尚未拆解出語塊，你可以點右上角「+ 手動新增」補充筆記！</p>`;
+
+  $$("#chunkCardsList .chunk-speak-btn").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      speakNative(btn.dataset.text.replace(/\s*\+\s*v-ing/gi, ""));
+    });
+  });
+
+  // Quick Comprehension Quiz
+  const qs = l.gist_questions || [];
+  const qBox = $("#gistQuizList");
+  qBox.innerHTML = qs.length
+    ? qs
+        .map(
+          (q, qi) => `
+        <div class="quiz-q" data-qi="${qi}">
+          <div class="quiz-q-title">Q${qi + 1}. ${escapeHtml(q.question)}</div>
+          ${q.options
+            .map(
+              (opt, oi) => `
+            <label class="quiz-opt" data-oi="${oi}">
+              <input type="radio" name="gist_q_${qi}" value="${oi}" />
+              <span>${escapeHtml(opt)}</span>
+            </label>`
+            )
+            .join("")}
+          <div class="quiz-exp hidden" id="gistExp_${qi}">💡 ${escapeHtml(q.explanation || "")}</div>
+        </div>`
+        )
+        .join("")
+    : `<p class="muted">本課無額外選擇題，直接練習下方情境造句吧！</p>`;
+
+  // Output Challenge
+  const prompt = l.output_prompt || {};
+  $("#outputScenarioTitle").textContent = prompt.scenario_zh || "用本課道地表達說出 1～2 句與你生活相關的話：";
+  const targets = prompt.target_chunks || chunks.slice(0, 3).map((c) => c.phrase);
+  $("#outputTargetChips").innerHTML = targets.map((t) => `<span class="preview-chip">${escapeHtml(t)}</span>`).join("");
+  $("#outputSampleAnswer").textContent = prompt.sample_native_answer || "試著先自己造句，系統會提供道地改寫建議！";
 }
 
 function submitGistQuiz() {
@@ -669,163 +815,12 @@ function submitGistQuiz() {
     $(`#gistExp_${qi}`)?.classList.remove("hidden");
     if (chosen === q.answer_index) correct++;
   });
-
   state.lesson = window.ShadowEngine.updateStage(
     state.lesson.id,
     2,
     qs.length ? Math.round((correct / qs.length) * 100) : 100
   );
-  showToast(qs.length ? `盲聽答對 ${correct}/${qs.length} 題！已解鎖 Stage 2` : "進入 Stage 2 道地解構！");
-  setTimeout(() => setStudioStage(2), 900);
-}
-
-function highlightChunksInText(text, chunks) {
-  let html = escapeHtml(text);
-  (chunks || []).forEach((c) => {
-    const clean = c.phrase.replace(/\s*\+\s*V-ing/i, "").trim();
-    if (!clean || clean.length < 3) return;
-    const re = new RegExp(`(${clean.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "ig");
-    html = html.replace(re, `<span class="inline-chunk">$1</span>`);
-  });
-  return html;
-}
-
-function renderStage2Deconstruct() {
-  const chunks = state.lesson.chunks || [];
-  const lines = state.lesson.lines || [];
-
-  $("#chunkCardsList").innerHTML = chunks.length
-    ? chunks
-        .map(
-          (c) => `
-        <div class="chunk-card">
-          <div class="chunk-top">
-            <div>
-              <span class="chunk-phrase">${escapeHtml(c.phrase)}</span>
-              <span class="reg-tag">${escapeHtml(c.register_tag)}</span>
-            </div>
-            <button class="ghost-btn sm chunk-speak-btn" data-text="${escapeHtml(c.phrase)}">🔊 發音</button>
-          </div>
-          <div style="font-size:14px; font-weight:600;">${escapeHtml(c.meaning_zh)}</div>
-          ${
-            c.chinglish_contrast
-              ? `<div class="contrast-line">避免中式直譯：<s>${escapeHtml(c.chinglish_contrast)}</s> → <b>${escapeHtml(c.phrase)}</b></div>`
-              : ""
-          }
-          ${c.connected_speech ? `<div class="speech-tip">🗣️ 連音/重音：${escapeHtml(c.connected_speech)}</div>` : ""}
-          ${c.example_en ? `<div style="font-size:12px; color:#334155;">例：${escapeHtml(c.example_en)}<br/><span class="muted">${escapeHtml(c.example_zh || "")}</span></div>` : ""}
-        </div>`
-        )
-        .join("")
-    : `<p class="muted">本課尚未拆解出語塊，你可以點右上角「+ 手動新增語塊」補充筆記！</p>`;
-
-  $$("#chunkCardsList .chunk-speak-btn").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      speakNative(btn.dataset.text.replace(/\s*\+\s*v-ing/gi, ""));
-    });
-  });
-
-  $("#transcriptListStage2").innerHTML = lines
-    .map(
-      (ln, idx) => `
-      <div class="t-line" data-idx="${idx}">
-        <div class="t-line-top">
-          <span class="t-time">▶ ${fmtSec(ln.start_sec)} – ${fmtSec(ln.end_sec)}</span>
-          ${ln.is_key_sentence ? `<span class="topic-chip">道地金句</span>` : ""}
-        </div>
-        <div class="t-en">${highlightChunksInText(ln.text_en, chunks)}</div>
-        ${ln.text_zh ? `<div class="t-zh">${escapeHtml(ln.text_zh)}</div>` : ""}
-        ${ln.phonetic_tip ? `<div class="t-tip">💡 ${escapeHtml(ln.phonetic_tip)}</div>` : ""}
-      </div>`
-    )
-    .join("");
-
-  bindTranscriptClicks("#transcriptListStage2");
-}
-
-function renderStage3Shadowing() {
-  const lines = state.lesson.lines || [];
-  const chunks = state.lesson.chunks || [];
-  const doneCount = lines.filter((l) => l.best_score >= 70).length;
-  $("#stage3ProgressText").textContent = `已達標 ${doneCount} / ${lines.length} 句（點選任一句開啟單句循環跟讀）`;
-
-  $("#transcriptListStage3").innerHTML = lines
-    .map(
-      (ln, idx) => `
-      <div class="t-line" data-idx="${idx}">
-        <div class="t-line-top">
-          <span class="t-time">第 ${idx + 1} 句 · ${fmtSec(ln.start_sec)}</span>
-          ${
-            ln.best_score > 0
-              ? `<span class="t-score-badge">最高 ${Math.round(ln.best_score)}%（練過 ${ln.practice_count} 次）</span>`
-              : `<span class="t-time">尚未錄音評分</span>`
-          }
-        </div>
-        <div class="t-en">${highlightChunksInText(ln.text_en, chunks)}</div>
-        ${ln.phonetic_tip ? `<div class="t-tip">🗣️ ${escapeHtml(ln.phonetic_tip)}</div>` : ""}
-      </div>`
-    )
-    .join("");
-
-  bindTranscriptClicks("#transcriptListStage3");
-}
-
-function renderStage4Output() {
-  const lines = state.lesson.lines || [];
-  const chunks = state.lesson.chunks || [];
-  const phraseWords = new Set(
-    chunks.flatMap((c) => c.phrase.toLowerCase().replace(/\+\s*v-ing/gi, "").split(/[^a-z']+/).filter((w) => w.length > 2))
-  );
-
-  $("#transcriptListStage4").innerHTML = lines
-    .map((ln, idx) => {
-      let maskedHtml = "";
-      if (state.maskMode === "none") maskedHtml = escapeHtml(ln.text_en);
-      else {
-        maskedHtml = ln.text_en
-          .split(/(\s+)/)
-          .map((token) => {
-            if (/^\s+$/.test(token)) return token;
-            const clean = token.toLowerCase().replace(/[^a-z']/g, "");
-            if (state.maskMode === "chunks") {
-              return phraseWords.has(clean)
-                ? `<span class="masked-word" title="點擊偷看">${escapeHtml(token)}</span>`
-                : escapeHtml(token);
-            }
-            if (clean.length <= 2) return escapeHtml(token);
-            return `${escapeHtml(token[0])}<span class="masked-word" title="點擊偷看">${escapeHtml(token.slice(1))}</span>`;
-          })
-          .join("");
-      }
-      return `
-        <div class="t-line" data-idx="${idx}">
-          <div class="t-line-top"><span class="t-time">▶ 第 ${idx + 1} 句 · ${fmtSec(ln.start_sec)}</span></div>
-          <div class="t-en">${maskedHtml}</div>
-          <div class="t-zh">${escapeHtml(ln.text_zh || "")}</div>
-        </div>`;
-    })
-    .join("");
-
-  bindTranscriptClicks("#transcriptListStage4");
-  $$("#transcriptListStage4 .masked-word").forEach((mw) => {
-    mw.addEventListener("click", (e) => {
-      e.stopPropagation();
-      mw.classList.toggle("revealed");
-    });
-  });
-
-  const prompt = state.lesson.output_prompt || {};
-  $("#outputScenarioTitle").textContent = prompt.scenario_zh || "用本課道地表達說出 1～2 句與你生活相關的話：";
-  const targets = prompt.target_chunks || chunks.slice(0, 3).map((c) => c.phrase);
-  $("#outputTargetChips").innerHTML = targets.map((t) => `<span class="preview-chip">🎯 ${escapeHtml(t)}</span>`).join("");
-  $("#outputSampleAnswer").textContent = prompt.sample_native_answer || "試著先自己造句，系統會提供道地改寫建議！";
-}
-
-function bindTranscriptClicks(containerSel) {
-  $$(`${containerSel} .t-line`).forEach((el) => {
-    el.addEventListener("click", () => jumpToLine(Number(el.dataset.idx), true));
-  });
+  showToast(qs.length ? `答對 ${correct}/${qs.length} 題！` : "已完成檢核！");
 }
 
 function jumpToLine(idx, autoPlay = true) {
@@ -876,7 +871,7 @@ async function toggleShadowRecording() {
       const blob = new Blob(state.audioChunks, { type: "audio/webm" });
       if (state.lastRecordingUrl) URL.revokeObjectURL(state.lastRecordingUrl);
       state.lastRecordingUrl = URL.createObjectURL(blob);
-      $("#btnCompareAudio").disabled = false;
+      $("#btnCompareAudio").classList.remove("hidden");
     };
     state.mediaRecorder.start();
     startWaveform(stream);
@@ -913,7 +908,7 @@ async function toggleShadowRecording() {
 async function stopShadowRecording() {
   state.isRecording = false;
   $("#btnRecordShadow").classList.remove("recording");
-  $("#recBtnLabel").textContent = "🎙️ 錄音跟讀＋評分";
+  $("#recBtnLabel").textContent = "🎙️ 跟讀當前句";
   stopWaveform();
 
   if (state.recognition) {
@@ -951,7 +946,7 @@ async function stopShadowRecording() {
     <div class="diff-tokens">${tokensHtml}</div>
     <div style="color:#0f766e; font-weight:600;">${escapeHtml(res.feedback)}</div>`;
   $("#shadowResultBox").classList.remove("hidden");
-  renderStage3Shadowing();
+  renderUnifiedTranscript();
   highlightActiveLine();
 }
 
@@ -1615,7 +1610,8 @@ function saveCustomChunk() {
   $("#customMeaningInput").value = "";
   $("#customChinglishInput").value = "";
   state.lesson = window.ShadowEngine.getLesson(state.lesson.id);
-  renderStage2Deconstruct();
+  renderPracticeSubtab();
+  renderUnifiedTranscript();
   updateDueBadges(window.ShadowEngine.getDueSrs().due_count);
   showToast("✅ 已新增，並自動納入「口說實戰」題庫！");
 }
@@ -1676,23 +1672,26 @@ function init() {
   $("#goSelectLessonBtn").addEventListener("click", () => switchTab("explore"));
   $("#importForm").addEventListener("submit", handleImportSubmit);
 
-  $$("#stageStepper .stage-pill").forEach((p) => {
-    p.addEventListener("click", () => setStudioStage(Number(p.dataset.stage)));
+  // Unified Studio Subtabs & Subtitle Modes
+  $("#btnBackExplore").addEventListener("click", () => switchTab("explore"));
+  $$("#studioSubtabs .subtab-btn").forEach((b) => {
+    b.addEventListener("click", () => setStudioTab(b.dataset.stab));
   });
+  $$("#subModePills .sm-pill").forEach((b) => {
+    b.addEventListener("click", () => setSubMode(b.dataset.submode));
+  });
+  $("#btnExitBlind").addEventListener("click", () => setSubMode("bilingual"));
 
   const playBlind = (speed) => {
     if (!state.lesson || !state.ytPlayer) return;
     state.ytPlayer.setPlaybackRate(speed);
     state.ytPlayer.seekTo(state.lesson.start_sec, true);
     state.ytPlayer.playVideo();
-    showToast(`🎧 盲聽播放中（${speed}x），專心聽大意！`);
+    showToast(`🎧 播放中（${speed}x），專心聽語調與連音！`);
   };
-  $("#blindPlayBtn").addEventListener("click", () => playBlind(1.0));
   $("#btnBlindPlayNormal").addEventListener("click", () => playBlind(1.0));
   $("#btnBlindPlaySlow").addEventListener("click", () => playBlind(0.85));
   $("#btnSubmitGist").addEventListener("click", submitGistQuiz);
-  $("#btnGoStage3").addEventListener("click", () => setStudioStage(3));
-  $("#btnGoStage4").addEventListener("click", () => setStudioStage(4));
 
   $("#btnPrevLine").addEventListener("click", () => jumpToLine(state.currentLineIdx - 1, true));
   $("#btnNextLine").addEventListener("click", () => jumpToLine(state.currentLineIdx + 1, true));
@@ -1703,14 +1702,14 @@ function init() {
   });
   $("#btnLoopToggle").addEventListener("click", () => {
     state.loopEnabled = !state.loopEnabled;
-    $("#btnLoopToggle").textContent = state.loopEnabled ? "🔁 循環:開" : "🔁 循環:關";
+    $("#btnLoopToggle").textContent = state.loopEnabled ? "🔁 循環中" : "🔁 循環";
     $("#btnLoopToggle").classList.toggle("active", state.loopEnabled);
     if (state.loopEnabled) jumpToLine(state.currentLineIdx, true);
   });
   $("#btnSpeedCycle").addEventListener("click", () => {
     state.speedIdx = (state.speedIdx + 1) % SPEEDS.length;
     const sp = SPEEDS[state.speedIdx];
-    $("#btnSpeedCycle").textContent = `⚡ ${sp}x`;
+    $("#btnSpeedCycle").textContent = `${sp}x`;
     if (state.ytPlayer && typeof state.ytPlayer.setPlaybackRate === "function") {
       state.ytPlayer.setPlaybackRate(sp);
     }
@@ -1718,13 +1717,6 @@ function init() {
   $("#btnRecordShadow").addEventListener("click", toggleShadowRecording);
   $("#btnCompareAudio").addEventListener("click", playCompareAudio);
 
-  $$(".mask-btn").forEach((b) => {
-    b.addEventListener("click", () => {
-      state.maskMode = b.dataset.mask;
-      $$(".mask-btn").forEach((x) => x.classList.toggle("active", x === b));
-      renderStage4Output();
-    });
-  });
   $("#btnDictateOutput").addEventListener("click", () => dictateIntoInput($("#outputUserInput")));
   $("#btnEvalOutput").addEventListener("click", submitOutputChallenge);
 
