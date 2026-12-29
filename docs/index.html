@@ -43,8 +43,8 @@
           <span>跟讀室</span>
         </button>
         <button class="nav-btn" data-tab="review">
-          <span class="nav-icon">🧠</span>
-          <span>SRS 複習與吸收</span>
+          <span class="nav-icon">🎙️</span>
+          <span>口說實戰</span>
           <span class="badge-pill hidden" id="railDueBadge">0</span>
         </button>
         <button class="nav-btn" data-tab="guide">
@@ -87,7 +87,7 @@
               </div>
               <div class="kpi-pill clickable" id="kpiDueCard">
                 <strong id="todayDueVal">0</strong>
-                <span>待複習語塊 →</span>
+                <span>口說實戰考我 →</span>
               </div>
               <div class="kpi-pill">
                 <strong id="todayStreakVal">0</strong>
@@ -368,37 +368,74 @@
           </div>
         </section>
 
-        <!-- TAB 4: SRS REVIEW & STATS -->
+        <!-- TAB 4: SPEAKING PRACTICE GYM & MASTERY -->
         <section id="tab-review" class="tab-view">
           <div class="review-subtabs">
-            <button class="subtab-btn active" data-subtab="srs">🧠 SRS 間隔重複複習 <span id="srsCountTag"></span></button>
-            <button class="subtab-btn" data-subtab="stats">📊 六大主題吸收儀表板</button>
+            <button class="subtab-btn active" data-subtab="srs">🎙️ 口說實戰 <span id="srsCountTag"></span></button>
+            <button class="subtab-btn" data-subtab="stats">📊 吸收進度</button>
           </div>
 
           <div id="subtab-srs" class="subtab-panel active">
-            <div class="srs-mode-bar">
-              <span class="muted">測驗題型：</span>
-              <button class="mode-chip active" data-srsmode="mixed">🎲 綜合驗證</button>
-              <button class="mode-chip" data-srsmode="audio">🎧 原音聽寫填空</button>
-              <button class="mode-chip" data-srsmode="chinglish">🔄 中式翻道地</button>
-              <button class="mode-chip" data-srsmode="output">✍️ 微情境造句</button>
+            <!-- Clean 3-Mode Selector (No cluttered mixed mode!) -->
+            <div class="practice-modes" id="practiceModeTabs">
+              <button class="pm-btn active" data-srsmode="speak">
+                <b>🎙️ 口說實戰</b>
+                <small>看中文直接開口說</small>
+              </button>
+              <button class="pm-btn" data-srsmode="audio">
+                <b>🎧 原音聽寫</b>
+                <small>聽原音填空（免出聲）</small>
+              </button>
+              <button class="pm-btn" data-srsmode="chinglish">
+                <b>🔄 中式翻道地</b>
+                <small>避開中式直譯（打字）</small>
+              </button>
+            </div>
+
+            <!-- Scope & Topic Controls -->
+            <div class="practice-toolbar">
+              <div class="scope-pills" id="practiceScopePills">
+                <button class="f-pill active" data-scope="all">🔥 全部題庫 <em id="scopeAllCnt"></em></button>
+                <button class="f-pill" data-scope="due">⏰ 錯題／待複習 <em id="scopeDueCnt"></em></button>
+                <button class="f-pill" data-scope="saved">⭐ 我收藏的 <em id="scopeSavedCnt"></em></button>
+              </div>
+              <div class="scope-right">
+                <select id="practiceTopicSelect" aria-label="篩選主題">
+                  <option value="all">全部主題</option>
+                  <option value="daily">☕ 日常生活</option>
+                  <option value="travel">✈️ 旅遊美食</option>
+                  <option value="economics">📈 職場商業</option>
+                  <option value="science">🔬 科學健康</option>
+                  <option value="tech">💻 科技 AI</option>
+                  <option value="interviews">🎙️ 社交對談</option>
+                </select>
+                <button class="ghost-btn sm" id="btnShuffleRound" title="重新抽 10 題">🔀 換一組</button>
+              </div>
+            </div>
+
+            <!-- Round Progress Bar -->
+            <div class="round-progress-wrap" id="roundProgressWrap">
+              <div class="round-progress-top">
+                <span id="roundProgressLbl">第 1 / 10 題</span>
+                <span id="roundScoreLbl" class="muted">本回合答對 0 題</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="roundProgressFill" style="width:10%; background:var(--ink);"></div></div>
             </div>
 
             <div id="srsDeckContainer" class="srs-deck"></div>
             <div class="srs-audio-host" aria-hidden="true"><div id="srsYtPlayer"></div></div>
 
-            <div class="section-head" style="margin-top: 28px;">
-              <h3>📚 我的所有道地語塊記憶庫</h3>
-              <span class="muted" id="allCardsCountLbl"></span>
-            </div>
-            <div id="allSrsCardsList" class="all-cards-grid"></div>
+            <details class="import-collapsible" style="margin-top:24px;">
+              <summary>📚 查看已練過與收藏的語塊進度（<span id="allCardsCountLbl">0 張</span>）</summary>
+              <div id="allSrsCardsList" class="all-cards-grid" style="margin-top:12px;"></div>
+            </details>
           </div>
 
           <div id="subtab-stats" class="subtab-panel hidden">
             <div class="stats-summary-grid" id="statsSummaryGrid"></div>
             <div class="panel-card" style="margin-top: 16px;">
               <h3>🎯 六大領域「真實吸收率」追蹤</h3>
-              <p class="muted">區分「看過（Exposed）」與「跟讀＋跨日複習留存（Retained / Mastered）」，避免假性吸收。</p>
+              <p class="muted">區分「看過（Exposed）」與「跟讀＋口說實戰通過（Retained / Mastered）」，避免假性吸收。</p>
               <div id="topicStatsList" class="topic-stats-list"></div>
             </div>
           </div>
@@ -477,10 +514,10 @@
 
     <!-- Mobile Bottom Tab Bar -->
     <nav class="bottom-nav">
-      <button class="nav-btn active" data-tab="today"><span>☀️</span><small>今日</small></button>
+      <button class="nav-btn active" data-tab="today"><span>🏠</span><small>首頁</small></button>
       <button class="nav-btn" data-tab="explore"><span>🧭</span><small>探索</small></button>
       <button class="nav-btn" data-tab="studio"><span>🎧</span><small>跟讀室</small></button>
-      <button class="nav-btn" data-tab="review"><span>🧠</span><small>複習</small><em class="dot-badge hidden" id="mobileDueBadge">0</em></button>
+      <button class="nav-btn" data-tab="review"><span>🎙️</span><small>實戰</small><em class="dot-badge hidden" id="mobileDueBadge">0</em></button>
     </nav>
   </div>
 
