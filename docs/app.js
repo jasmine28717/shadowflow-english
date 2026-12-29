@@ -1517,6 +1517,13 @@ function init() {
 
   $("#openSettingsBtnDesktop").addEventListener("click", openSettingsModal);
   $("#openSettingsBtnMobile").addEventListener("click", openSettingsModal);
+  $("#openGuideBtnMobile").addEventListener("click", () => switchTab("guide"));
+  $$("#guideSubtabs .subtab-btn").forEach((b) => {
+    b.addEventListener("click", () => {
+      $$("#guideSubtabs .subtab-btn").forEach((x) => x.classList.toggle("active", x === b));
+      $$(".guide-panel").forEach((p) => p.classList.toggle("hidden", p.id !== `gtab-${b.dataset.gtab}`));
+    });
+  });
   $("#closeSettingsBtn").addEventListener("click", () => $("#settingsModal").classList.add("hidden"));
   $("#saveSettingsBtn").addEventListener("click", saveSettings);
   $("#clearKeyBtn").addEventListener("click", () => {
