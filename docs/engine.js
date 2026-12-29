@@ -112,10 +112,13 @@
       youtube_id: src.youtube_id,
       title: src.title,
       channel: src.channel || "YouTube",
+      creator: src.creator || src.channel || "YouTube",
       topic: src.topic,
+      module: src.module || (src.format === "vlog" ? "vlog_basic" : "ielts_ted"),
       format: src.format || "ted",
       stars: src.stars || 2,
       subtopic: src.subtopic || "",
+      tags: Array.isArray(src.tags) && src.tags.length ? src.tags : [src.subtopic || "綜合"],
       difficulty: src.difficulty || "B2",
       duration_sec: src.duration_sec || 60,
       start_sec: src.start_sec || 0,
@@ -141,10 +144,11 @@
       hydrateSeedLesson(src, nextIds, srsCards, true)
     );
     return {
-      version: 2,
+      version: 3,
       nextIds,
       lessons,
       srsCards,
+      savedHighFreqIds: [],
       practiceLogs: [],
       settings: {
         gemini_api_key: "",
@@ -158,11 +162,28 @@
     let changed = false;
     const seedByYt = Object.fromEntries((window.SHADOWFLOW_SEED_LESSONS || []).map((s) => [s.youtube_id, s]));
 
-    // Backfill format/stars/subtopic on existing lessons
+    if (!Array.isArray(db.savedHighFreqIds)) {
+      db.savedHighFreqIds = [];
+      changed = true;
+    }
+
+    // Backfill module/creator/tags/format/stars/subtopic on existing lessons
     db.lessons.forEach((l) => {
       const s = seedByYt[l.youtube_id];
       if (!l.format) {
         l.format = s?.format || (l.is_curated ? "ted" : "vlog");
+        changed = true;
+      }
+      if (!l.module) {
+        l.module = s?.module || (l.format === "vlog" ? "vlog_basic" : "ielts_ted");
+        changed = true;
+      }
+      if (!l.creator) {
+        l.creator = s?.creator || l.channel || "YouTube";
+        changed = true;
+      }
+      if (!Array.isArray(l.tags) || !l.tags.length) {
+        l.tags = s?.tags || [l.subtopic || "綜合"];
         changed = true;
       }
       if (!l.stars) {
@@ -173,9 +194,15 @@
         l.subtopic = s?.subtopic || "";
         changed = true;
       }
+      // Sync curated module/tags if upgraded from v1/v2
+      if (s && l.is_curated) {
+        if (l.module !== s.module) { l.module = s.module; changed = true; }
+        if (l.creator !== s.creator) { l.creator = s.creator; changed = true; }
+        if (JSON.stringify(l.tags) !== JSON.stringify(s.tags)) { l.tags = s.tags; changed = true; }
+      }
     });
 
-    // Seamlessly append any newly added curated lessons (like the 6 new Vlog lessons!) without wiping progress
+    // Append any newly added curated lessons without wiping progress
     const existingYtIds = new Set(db.lessons.map((l) => l.youtube_id));
     (window.SHADOWFLOW_SEED_LESSONS || []).forEach((src) => {
       if (!existingYtIds.has(src.youtube_id)) {
@@ -185,8 +212,8 @@
       }
     });
 
-    if (db.version !== 2) {
-      db.version = 2;
+    if (db.version !== 3) {
+      db.version = 3;
       changed = true;
     }
     if (changed) saveDB(db);
@@ -669,11 +696,93 @@ ${JSON.stringify(compact)}
   }
 
   window.ShadowEngine = {
+    getModules() {
+      const db = loadDB();
+      return (window.SHADOWFLOW_MODULES || []).map((m) => ({
+        ...m,
+        count: m.id === "high_freq"
+          ? (window.SHADOWFLOW_HIGH_FREQ || []).length
+          : db.lessons.filter((l) => l.module === m.id).length,
+      }));
+    },
+
     getTopics() {
       return window.SHADOWFLOW_TOPICS || [];
     },
 
-    getToday(preferredFormat = "vlog") {
+    getFilterFacets(moduleId) {
+      const db = loadDB();
+      const subset = !moduleId || moduleId === "all"
+        ? db.lessons
+        : db.lessons.filter((l) => l.module === moduleId);
+      const creatorCounts = {};
+      const tagCounts = {};
+      subset.forEach((l) => {
+        const c = l.creator || l.channel || "YouTube";
+        creatorCounts[c] = (creatorCounts[c] || 0) + 1;
+        (l.tags || []).forEach((t) => {
+          tagCounts[t] = (tagCounts[t] || 0) + 1;
+        });
+      });
+      return {
+        creators: Object.entries(creatorCounts).map(([name, count]) => ({ name, count })),
+        tags: Object.entries(tagCounts).map(([name, count]) => ({ name, count })),
+      };
+    },
+
+    getHighFreqExpressions(category = "all", query = "") {
+      const db = loadDB();
+      const saved = new Set(db.savedHighFreqIds || []);
+      const all = window.SHADOWFLOW_HIGH_FREQ || [];
+      const categories = Array.from(new Set(all.map((x) => x.category)));
+      const q = (query || "").trim().toLowerCase();
+      const items = all
+        .filter((x) => category === "all" || x.category === category)
+        .filter((x) => !q || x.phrase.toLowerCase().includes(q) || x.meaning_zh.includes(q) || x.example.toLowerCase().includes(q))
+        .map((x) => ({ ...x, in_srs: saved.has(x.id) }));
+      return { categories, items, total: all.length };
+    },
+
+    toggleHighFreqSrs(exprId) {
+      const db = loadDB();
+      const expr = (window.SHADOWFLOW_HIGH_FREQ || []).find((x) => x.id === exprId);
+      if (!expr) throw new Error("找不到表達項目");
+      if (!Array.isArray(db.savedHighFreqIds)) db.savedHighFreqIds = [];
+
+      const idx = db.savedHighFreqIds.indexOf(exprId);
+      if (idx !== -1) {
+        db.savedHighFreqIds.splice(idx, 1);
+        db.srsCards = db.srsCards.filter((c) => c.hf_id !== exprId);
+        saveDB(db);
+        return { in_srs: false };
+      }
+      db.savedHighFreqIds.push(exprId);
+      db.srsCards.push({
+        id: db.nextIds.card++,
+        chunk_id: null,
+        hf_id: exprId,
+        lesson_id: 0,
+        youtube_id: "",
+        phrase: expr.phrase,
+        meaning_zh: expr.meaning_zh,
+        chinglish_contrast: expr.chinglish || "",
+        context_sentence: expr.example,
+        connected_speech: expr.tip || "",
+        start_sec: 0,
+        end_sec: 0,
+        topic: expr.topic || "daily",
+        ease_factor: 2.5,
+        interval_days: 0,
+        repetitions: 0,
+        output_passed: 0,
+        due_at: nowIso(),
+        last_reviewed_at: null,
+      });
+      saveDB(db);
+      return { in_srs: true };
+    },
+
+    getToday(preferredModule = "vlog_basic") {
       const db = loadDB();
       const topics = this.getTopics();
       const cutoff = Date.now() - 14 * 86400 * 1000;
@@ -684,7 +793,7 @@ ${JSON.stringify(compact)}
         }
       });
 
-      const pool = db.lessons.filter((l) => !preferredFormat || preferredFormat === "all" || l.format === preferredFormat);
+      const pool = db.lessons.filter((l) => !preferredModule || preferredModule === "all" || l.module === preferredModule);
       const candidates = pool.length ? pool : db.lessons;
       const sorted = [...candidates].sort((a, b) => {
         const pa = a.mastery_status === "mastered" ? 2 : a.stage_completed >= 3 ? 1 : 0;
@@ -709,18 +818,21 @@ ${JSON.stringify(compact)}
         streak_days: computeStreak(db.practiceLogs),
         topics,
         has_gemini_key: Boolean(db.settings.gemini_api_key),
-        vlog_count: db.lessons.filter((l) => l.format === "vlog").length,
-        ted_count: db.lessons.filter((l) => l.format === "ted").length,
       };
     },
 
-    listLessons(topic = "all", format = "all", stars = 0) {
+    listLessons(opts = {}) {
       const db = loadDB();
+      // Support legacy positional call or new options object
+      const f = typeof opts === "string" ? { topic: opts } : (opts || {});
       return db.lessons
-        .filter((l) => (!topic || topic === "all" || l.topic === topic))
-        .filter((l) => (!format || format === "all" || l.format === format))
-        .filter((l) => (!stars || Number(stars) === 0 || Number(l.stars) === Number(stars)))
-        .sort((a, b) => a.is_curated - b.is_curated || (a.format === "vlog" ? 0 : 1) - (b.format === "vlog" ? 0 : 1) || a.stars - b.stars || b.id - a.id)
+        .filter((l) => (!f.module || f.module === "all" || l.module === f.module))
+        .filter((l) => (!f.creator || f.creator === "all" || (l.creator || l.channel) === f.creator))
+        .filter((l) => (!f.tag || f.tag === "all" || (l.tags || []).includes(f.tag)))
+        .filter((l) => (!f.topic || f.topic === "all" || l.topic === f.topic))
+        .filter((l) => (!f.stars || Number(f.stars) === 0 || Number(l.stars) === Number(f.stars)))
+        .filter((l) => (!f.mastery || f.mastery === "all" || l.mastery_status === f.mastery))
+        .sort((a, b) => a.is_curated - b.is_curated || a.stars - b.stars || b.id - a.id)
         .map((l) => ({
           ...l,
           chunk_count: (l.chunks || []).length,
@@ -733,7 +845,7 @@ ${JSON.stringify(compact)}
       return db.lessons.find((l) => l.id === Number(lessonId)) || null;
     },
 
-    async importLesson({ url, topic, format, stars, transcriptText, startSec, customTitle }) {
+    async importLesson({ url, topic, module, format, stars, customTags, transcriptText, startSec, customTitle }) {
       const videoId = extractYoutubeId(url);
       if (!videoId) throw new Error("無法辨識 YouTube 網址或影片 ID，請確認連結格式。");
 
@@ -764,15 +876,20 @@ ${JSON.stringify(compact)}
 
       const actualStart = lines[0].start_sec;
       const actualEnd = lines[lines.length - 1].end_sec;
+      const chosenModule = module || (format === "ted" ? "ielts_ted" : "vlog_basic");
+      const parsedTags = (customTags || "").split(/[,，、\s]+/).map((s) => s.trim()).filter(Boolean);
       const lesson = {
         id: lid,
         youtube_id: videoId,
         title,
         channel: meta.channel,
+        creator: meta.channel,
         topic: topic || "daily",
-        format: format || "vlog",
+        module: chosenModule,
+        format: chosenModule.startsWith("vlog") ? "vlog" : "ted",
         stars: Number(stars) || 2,
-        subtopic: format === "ted" ? "自訂演講" : "自訂 Vlog",
+        subtopic: parsedTags[0] || "自訂匯入",
+        tags: parsedTags.length ? parsedTags : ["自訂匯入"],
         difficulty: db.settings.target_level || "B2",
         duration_sec: Math.max(15, Math.round(actualEnd - actualStart)),
         start_sec: actualStart,
