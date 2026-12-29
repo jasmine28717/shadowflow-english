@@ -34,7 +34,7 @@
         <div class="rail-section-lbl">學習分類</div>
         <button class="rail-mod-btn" data-railmod="vlog_basic"><span>🎬</span><span>Vlog 口語入門</span><em class="rail-cnt" id="rc_vlog_basic">15</em></button>
         <button class="rail-mod-btn" data-railmod="vlog_adv"><span>💭</span><span>Vlog 口語進階</span><em class="rail-cnt" id="rc_vlog_adv">4</em></button>
-        <button class="rail-mod-btn" data-railmod="high_freq"><span>🗣️</span><span>口語高頻表達</span><em class="rail-cnt" id="rc_high_freq">36</em></button>
+        <button class="rail-mod-btn" data-railmod="high_freq"><span>🗣️</span><span>口語高頻表達</span><em class="rail-cnt" id="rc_high_freq">100</em></button>
         <button class="rail-mod-btn" data-railmod="workplace"><span>💼</span><span>職場口語</span><em class="rail-cnt" id="rc_workplace">3</em></button>
         <button class="rail-mod-btn" data-railmod="ielts_ted"><span>🎯</span><span>雅思＆深度演講</span><em class="rail-cnt" id="rc_ielts_ted">5</em></button>
         <div class="rail-section-lbl">練習與吸收</div>
@@ -302,7 +302,7 @@
               <div id="stagePanel-2" class="stage-panel hidden">
                 <div class="panel-card compact">
                   <div class="panel-kicker">STAGE 2 · 道地表達與連音解構</div>
-                  <p class="muted">看「中式直譯 vs. 母語者道地對比」，點 ⭐ 把想內化的表達加入 SRS 間隔複習；點任一句立即聽原音。</p>
+                  <p class="muted">看「中式直譯 vs. 母語者道地對比」與連音提示（所有語塊都會自動納入「🎙️ 口說實戰」考題）；點任一句立即聽原音。</p>
                 </div>
 
                 <div class="chunks-drawer">
@@ -392,12 +392,11 @@
               </button>
             </div>
 
-            <!-- Scope & Topic Controls -->
+            <!-- Scope & Topic Controls (All items tested — no star clutter!) -->
             <div class="practice-toolbar">
               <div class="scope-pills" id="practiceScopePills">
                 <button class="f-pill active" data-scope="all">🔥 全部題庫 <em id="scopeAllCnt"></em></button>
                 <button class="f-pill" data-scope="due">⏰ 錯題／待複習 <em id="scopeDueCnt"></em></button>
-                <button class="f-pill" data-scope="saved">⭐ 我收藏的 <em id="scopeSavedCnt"></em></button>
               </div>
               <div class="scope-right">
                 <select id="practiceTopicSelect" aria-label="篩選主題">
@@ -567,7 +566,7 @@
   <div id="customChunkModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-head">
-        <h3>⭐ 手動收藏道地語塊進 SRS</h3>
+        <h3>➕ 手動新增道地語塊筆記</h3>
         <button class="icon-btn" id="closeCustomChunkBtn">✕</button>
       </div>
       <div class="modal-body">
@@ -583,7 +582,7 @@
           <label>常見中式說法對照（選填）</label>
           <input type="text" id="customChinglishInput" placeholder="例如：life is boring with no change" />
         </div>
-        <button class="primary-btn full-w" id="saveCustomChunkBtn">加入 SRS 間隔重複庫</button>
+        <button class="primary-btn full-w" id="saveCustomChunkBtn">新增並納入「口說實戰」題庫</button>
       </div>
     </div>
   </div>
