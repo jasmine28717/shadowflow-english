@@ -47,6 +47,10 @@
           <span>SRS 複習與吸收</span>
           <span class="badge-pill hidden" id="railDueBadge">0</span>
         </button>
+        <button class="nav-btn" data-tab="guide">
+          <span class="nav-icon">📖</span>
+          <span>使用指南</span>
+        </button>
       </nav>
 
       <div class="rail-footer">
@@ -63,7 +67,8 @@
         </div>
         <div class="header-actions">
           <div class="streak-chip" id="headerStreak">🔥 0 天</div>
-          <button class="icon-btn" id="openSettingsBtnMobile" aria-label="設定">⚙️</button>
+          <button class="icon-btn" id="openGuideBtnMobile" aria-label="使用指南" title="使用指南">📖</button>
+          <button class="icon-btn" id="openSettingsBtnMobile" aria-label="設定" title="設定">⚙️</button>
         </div>
       </header>
 
@@ -98,26 +103,18 @@
 
           <div class="section-head" style="margin-top:26px;">
             <h2>✨ 今日推薦微課程</h2>
-            <div class="channel-mini-toggle" id="todayChannelToggle">
-              <button class="ch-mini-btn active" data-mod="vlog_basic">Vlog入門</button>
-              <button class="ch-mini-btn" data-mod="vlog_adv">Vlog進階</button>
-              <button class="ch-mini-btn" data-mod="workplace">職場</button>
-              <button class="ch-mini-btn" data-mod="ielts_ted">雅思</button>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <div class="channel-mini-toggle" id="todayChannelToggle">
+                <button class="ch-mini-btn active" data-mod="vlog_basic">Vlog入門</button>
+                <button class="ch-mini-btn" data-mod="vlog_adv">Vlog進階</button>
+                <button class="ch-mini-btn" data-mod="workplace">職場</button>
+                <button class="ch-mini-btn" data-mod="ielts_ted">雅思</button>
+              </div>
+              <button class="text-link" id="quickImportLink">➕ 自訂匯入</button>
             </div>
           </div>
           <div id="dailyPickContainer" class="daily-pick-card">
             <div class="skeleton-box" style="padding:20px;">載入今日推薦中…</div>
-          </div>
-
-          <div class="section-head" style="margin-top: 26px;">
-            <h2>🔬 科學四階段跟讀法</h2>
-            <button class="text-link" id="quickImportLink">➕ 自訂匯入 YouTube 影片</button>
-          </div>
-          <div class="method-strip">
-            <div class="method-step"><span>STEP 1</span><b>盲聽抓大意</b><small>先不看字幕，訓練聽覺預測</small></div>
-            <div class="method-step"><span>STEP 2</span><b>道地語塊解構</b><small>中式對照＋連音標記＋收進 SRS</small></div>
-            <div class="method-step"><span>STEP 3</span><b>精準跟讀比對</b><small>A-B 單句循環＋變速＋錄音評分</small></div>
-            <div class="method-step"><span>STEP 4</span><b>去字幕輸出</b><small>遮字複述＋情境造句 AI 改寫</small></div>
           </div>
         </section>
 
@@ -403,6 +400,75 @@
               <h3>🎯 六大領域「真實吸收率」追蹤</h3>
               <p class="muted">區分「看過（Exposed）」與「跟讀＋跨日複習留存（Retained / Mastered）」，避免假性吸收。</p>
               <div id="topicStatsList" class="topic-stats-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: USER GUIDE -->
+        <section id="tab-guide" class="tab-view">
+          <div class="guide-header">
+            <h1>📖 使用指南</h1>
+            <p class="muted">每天 10 分鐘，透過科學四階段跟讀與記憶曲線，把道地英文真正練成反射動作。</p>
+          </div>
+
+          <div class="review-subtabs" id="guideSubtabs">
+            <button class="subtab-btn active" data-gtab="method">🎧 四階段跟讀法</button>
+            <button class="subtab-btn" data-gtab="srs">🧠 吸收與記憶曲線</button>
+            <button class="subtab-btn" data-gtab="mobile">📱 手機與自訂匯入</button>
+          </div>
+
+          <div id="gtab-method" class="guide-panel">
+            <div class="guide-doc">
+              <div class="guide-block">
+                <h3>1、Stage 1 · 盲聽抓大意（1～2 分鐘）</h3>
+                <p>先不看任何文字，用 <code>1.0x</code> 或 <code>0.85x</code> 完整聽一遍 30～70 秒的精華片段，並回答 1～2 題大意檢核。這步能啟動大腦預測機制，讓你立刻知道哪裡聽不懂。</p>
+              </div>
+              <div class="guide-block">
+                <h3>2、Stage 2 · 道地語塊與連音解構（2～3 分鐘）</h3>
+                <p>打開中英對照字幕，重點不是背單字，而是看<strong>「避免中式直譯 vs. 母語者道地說法」</strong>與<strong>連音弱讀提示</strong>（例如 <code>want to → wanna</code>、<code>put off → pu-doff</code>）。看到覺得超實用的表達，直接點 <strong>☆ 加入 SRS</strong>。</p>
+              </div>
+              <div class="guide-block">
+                <h3>3、Stage 3 · 精準跟讀與錄音比對（3～5 分鐘）</h3>
+                <p>點選任一句開啟 <strong>🔁 單句循環</strong>，照著 <code>0.75x 抓連音 → 1.0x 原速同步 → 1.15x 強化流暢</code> 的階梯練 2～3 遍。按下 <strong>🎙️ 錄音跟讀</strong> 系統會逐字標紅漏唸的詞並給出準確率，結束後按 <strong>🎧 原音 vs 己音</strong> 直接耳朵對比語調！</p>
+              </div>
+              <div class="guide-block">
+                <h3>4、Stage 4 · 去字幕輸出驗證（2 分鐘）</h3>
+                <p>切換到 <strong>🎯 遮蔽道地語塊</strong> 或 <strong>🙈 全盲只留首字</strong> 逼大腦主動提取；最後用本課 2～3 個道地表達口說或打字回答一個生活情境題，通過即標記為「✅ 已吸收」。</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="gtab-srs" class="guide-panel hidden">
+            <div class="guide-doc">
+              <div class="guide-block">
+                <h3>1、為什麼用 SM-2 間隔重複記憶曲線？</h3>
+                <p>只看一次影片 48 小時後就會忘掉 70%。收藏進 SRS 的每個道地語塊（包含「口語高頻表達庫」36 組）都會依你的流暢度自動排程在 <strong>1 天 → 3 天 → 7 天 → 14 天 → 30 天</strong> 的遺忘臨界點跳出來複習。</p>
+              </div>
+              <div class="guide-block">
+                <h3>2、三種題型杜絕「看過以為會了」</h3>
+                <p>• <strong>🎧 原音聽寫填空</strong>：直接重播原 YouTube 影片那一句，挖空道地語塊考真實語速聽力。<br/>• <strong>🔄 中式翻道地</strong>：給出中文情境與常見中式直譯，逼自己輸出母語者講法。<br/>• <strong>✍️ 微情境造句</strong>：用該語塊造一句跟自己生活相關的句子，由系統或 Gemini AI 給出更道地的改寫版。</p>
+              </div>
+              <div class="guide-block">
+                <h3>3、四級吸收度追蹤</h3>
+                <p>儀表板嚴格區分 <strong>未學 → 已接觸 → 跟讀中 → ✅ 已吸收</strong>，幫你誠實追蹤每個主題的真實吸收率。</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="gtab-mobile" class="guide-panel hidden">
+            <div class="guide-doc">
+              <div class="guide-block">
+                <h3>1、加到手機主畫面（像原生 App 一樣用）</h3>
+                <p>• <strong>iPhone（Safari）</strong>：點底部「分享」→ 往上滑點 <code>Add to Home Screen</code>（加入主畫面）→ <code>Add</code>。<br/>• <strong>Android（Chrome）</strong>：點右上選單 →「安裝應用程式」或「加到主畫面」。</p>
+              </div>
+              <div class="guide-block">
+                <h3>2、如何匯入自己喜歡的 YouTube 影片？</h3>
+                <p>到「探索」頁面最下方展開 <strong>➕ 自訂匯入</strong>，貼上 YouTube 網址，再從 YouTube 影片說明欄點「顯示逐字稿」複製 1～2 分鐘貼進去，選好分類與標籤就能秒變四階段跟讀課！</p>
+              </div>
+              <div class="guide-block">
+                <h3>3、跨裝置同步與選配 Gemini AI</h3>
+                <p>點右上角 <strong>⚙️ 設定</strong>，可隨時「匯出／匯入 JSON 備份檔」在電腦與手機間同步進度；若貼上免費 Gemini API Key（僅存於你的瀏覽器），匯入新影片與造句會自動解鎖 AI 逐句中文翻譯與母語者精細改寫。</p>
+              </div>
             </div>
           </div>
         </section>
