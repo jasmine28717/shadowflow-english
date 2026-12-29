@@ -89,11 +89,13 @@
             </div>
           </div>
 
-          <div class="section-head">
+          <div class="section-head" style="flex-wrap:wrap; gap:8px;">
             <h2>✨ 今日精選推播</h2>
             <div class="channel-mini-toggle" id="todayChannelToggle">
-              <button class="ch-mini-btn active" data-fmt="vlog">🎬 生活 Vlog</button>
-              <button class="ch-mini-btn" data-fmt="ted">🎓 TED 演講</button>
+              <button class="ch-mini-btn active" data-mod="vlog_basic">🎬 Vlog入門</button>
+              <button class="ch-mini-btn" data-mod="vlog_adv">💭 Vlog進階</button>
+              <button class="ch-mini-btn" data-mod="workplace">💼 職場</button>
+              <button class="ch-mini-btn" data-mod="ielts_ted">🎯 雅思</button>
             </div>
           </div>
           <div id="dailyPickContainer" class="daily-pick-card">
@@ -101,6 +103,14 @@
           </div>
 
           <div class="quick-grid">
+            <div class="action-tile" id="quickHighFreqTile">
+              <div class="tile-emoji">🗣️</div>
+              <div>
+                <div class="tile-title">口語高頻表達庫（36 組）</div>
+                <div class="tile-sub">情緒 / 日常 / 社交 / 旅遊美食 / 職場 / 雅思，一鍵發音＋收進 SRS</div>
+              </div>
+              <span class="tile-arrow">→</span>
+            </div>
             <div class="action-tile" id="quickReviewTile">
               <div class="tile-emoji">🧠</div>
               <div>
@@ -113,7 +123,7 @@
               <div class="tile-emoji">➕</div>
               <div>
                 <div class="tile-title">自訂匯入任意 YouTube 影片</div>
-                <div class="tile-sub">貼上網址與逐字稿，自動拆解道地語塊與連音</div>
+                <div class="tile-sub">貼上網址與逐字稿，自由歸類到口語 / 職場 / 雅思</div>
               </div>
               <span class="tile-arrow">→</span>
             </div>
@@ -132,36 +142,60 @@
 
         <!-- TAB 2: EXPLORE & IMPORT -->
         <section id="tab-explore" class="tab-view">
-          <!-- Two-Channel Mode Switcher: Everyday Vlogs vs TED Talks -->
-          <div class="channel-tabs" id="exploreChannelTabs">
-            <button class="channel-tab active" data-fmt="vlog">
-              <span>🎬 生活實境 Vlog & 對談</span>
-              <small id="vlogTabCount">6 堂 · 最道地日常</small>
-            </button>
-            <button class="channel-tab" data-fmt="ted">
-              <span>🎓 TED 演講 & 深度知識</span>
-              <small id="tedTabCount">6 堂 · 邏輯與科普</small>
-            </button>
-            <button class="channel-tab" data-fmt="all">
-              <span>🌐 全部題材</span>
-              <small id="allTabCount">12 堂全覽</small>
-            </button>
-          </div>
+          <!-- Level 1: 5 Granular Major Modules -->
+          <div class="module-nav-strip" id="exploreModuleStrip"></div>
+          <div class="module-banner" id="exploreModuleBanner"></div>
 
-          <div class="filter-toolbar">
-            <div class="topic-pills" id="exploreTopicPills"></div>
-            <div class="star-pills" id="exploreStarPills">
-              <button class="star-pill active" data-stars="0">全部難度</button>
-              <button class="star-pill" data-stars="1">⭐️ 入門生活</button>
-              <button class="star-pill" data-stars="2">⭐️⭐️ 進階自然</button>
-              <button class="star-pill" data-stars="3">⭐️⭐️⭐️ 母語快節奏</button>
+          <!-- Level 2: Video Module Multi-Row Faceted Filters (Creator x Topic Tag x Stars x Mastery) -->
+          <div id="videoCatalogSection">
+            <div class="facet-box">
+              <div class="facet-row">
+                <span class="facet-label">👤 博主</span>
+                <div class="facet-pills" id="facetCreatorPills"></div>
+              </div>
+              <div class="facet-row">
+                <span class="facet-label">🏷️ 話題</span>
+                <div class="facet-pills" id="facetTagPills"></div>
+              </div>
+              <div class="facet-row">
+                <span class="facet-label">⭐️ 難度</span>
+                <div class="facet-pills" id="facetStarPills">
+                  <button class="f-pill active" data-stars="0">全部星等</button>
+                  <button class="f-pill" data-stars="1">⭐️ 入門生活</button>
+                  <button class="f-pill" data-stars="2">⭐️⭐️ 進階自然</button>
+                  <button class="f-pill" data-stars="3">⭐️⭐️⭐️ 母語快節奏</button>
+                </div>
+              </div>
+              <div class="facet-row">
+                <span class="facet-label">📌 狀態</span>
+                <div class="facet-pills" id="facetMasteryPills">
+                  <button class="f-pill active" data-mastery="all">全部進度</button>
+                  <button class="f-pill" data-mastery="new">未開始</button>
+                  <button class="f-pill" data-mastery="practiced">跟讀中</button>
+                  <button class="f-pill" data-mastery="mastered">✅ 已吸收</button>
+                </div>
+              </div>
             </div>
+
+            <div class="lesson-grid" id="exploreLessonGrid"></div>
           </div>
 
-          <div class="lesson-grid" id="exploreLessonGrid"></div>
+          <!-- Level 2 Alt: High-Frequency Spoken Expressions Bank -->
+          <div id="highFreqSection" class="hidden">
+            <div class="facet-box">
+              <div class="facet-row">
+                <span class="facet-label">🏷️ 場景</span>
+                <div class="facet-pills" id="hfCategoryPills"></div>
+              </div>
+              <div class="hf-search-row">
+                <input type="text" id="hfSearchInput" placeholder="🔍 搜尋道地表達或中文意思（例如：累癱、點餐、共識、雙面刃）..." />
+              </div>
+            </div>
+            <div class="hf-grid" id="hfCardsGrid"></div>
+          </div>
 
           <details class="import-collapsible">
-            <summary>➕ 自訂匯入任意 YouTube Vlog 或影片逐字稿（點此展開）</summary>
+            <summary>➕ 自訂匯入任意 YouTube 影片並指定模組與標籤（點此展開）</summary>
             <div class="import-panel" style="margin-top:12px; margin-bottom:0;">
               <div class="import-head">
                 <div>
@@ -173,9 +207,11 @@
               <form id="importForm" class="import-form">
                 <div class="form-row multi-3">
                   <input type="text" id="ytUrlInput" placeholder="1. 貼上 YouTube 網址，例如 https://www.youtube.com/watch?v=..." required />
-                  <select id="importFormatSelect">
-                    <option value="vlog">🎬 生活實境 Vlog / 對談</option>
-                    <option value="ted">🎓 TED 演講 / 深度知識</option>
+                  <select id="importModuleSelect">
+                    <option value="vlog_basic">🎬 Vlog 口語（入門）</option>
+                    <option value="vlog_adv">💭 Vlog 口語（進階）</option>
+                    <option value="workplace">💼 職場口語</option>
+                    <option value="ielts_ted">🎯 雅思＆深度演講</option>
                   </select>
                   <select id="importTopicSelect">
                     <option value="daily">☕ 日常與生活</option>
@@ -185,6 +221,9 @@
                     <option value="tech">💻 科技與創新</option>
                     <option value="interviews">🎙️ 雙人對談與訪談</option>
                   </select>
+                </div>
+                <div class="form-row">
+                  <input type="text" id="importCustomTags" placeholder="自訂話題標籤（用逗號分隔，選填，例如：咖啡廳, 點餐, 購物）" />
                 </div>
                 <div class="form-row">
                   <textarea id="importTranscriptInput" rows="4" placeholder="2. 貼上該片段的英文逐字稿（支援 YouTube 0:16 時間軸格式，或純英文句子也能自動切分！）" required></textarea>
