@@ -35,11 +35,18 @@ const state = {
   audioCtx: null,
   analyser: null,
   waveRaf: null,
-  srsMode: "mixed",
-  srsDue: [],
+  srsMode: "speak", // 'speak' | 'audio' | 'chinglish'
+  practiceScope: "all", // 'all' | 'due' | 'saved'
+  practiceTopic: "all",
+  practiceRound: [],
+  practiceHits: 0,
+  practiceMissed: [],
+  practiceRec: null,
+  practiceListening: false,
   srsAll: [],
   srsIdx: 0,
   srsRevealed: false,
+  srsHintLevel: 0,
 };
 
 const $ = (sel) => document.querySelector(sel);
@@ -1081,178 +1088,422 @@ async function submitOutputChallenge() {
   }
 }
 
-// ---------- TAB 4: SRS REVIEW & TOPIC MASTERY ----------
+// ---------- TAB 4: VOICE-FIRST SPEAKING PRACTICE GYM ----------
 
-function loadReviewTab() {
-  const data = window.ShadowEngine.getDueSrs();
-  state.srsDue = data.due || [];
-  state.srsAll = data.all || [];
-  state.srsIdx = 0;
-  state.srsRevealed = false;
-  updateDueBadges(data.due_count);
-  $("#srsCountTag").textContent = data.due_count > 0 ? `(${data.due_count})` : "";
-  $("#allCardsCountLbl").textContent = `共 ${data.total_count} 張語塊卡`;
+function shuffleArr(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function loadReviewTab(keepRound = false) {
+  stopPracticeMic();
+  const srsData = window.ShadowEngine.getDueSrs();
+  state.srsAll = srsData.all || [];
+  updateDueBadges(srsData.due_count);
+  $("#srsCountTag").textContent = srsData.due_count > 0 ? `(${srsData.due_count})` : "";
+  $("#allCardsCountLbl").textContent = `${srsData.total_count} 張`;
+
+  const res = window.ShadowEngine.getPracticePool({
+    scope: state.practiceScope,
+    topic: state.practiceTopic,
+  });
+
+  $("#scopeAllCnt").textContent = `(${res.total_all})`;
+  $("#scopeDueCnt").textContent = `(${res.due_count})`;
+  $("#scopeSavedCnt").textContent = `(${res.saved_count})`;
+
+  $$("#practiceScopePills .f-pill").forEach((b) => {
+    b.classList.toggle("active", b.dataset.scope === state.practiceScope);
+  });
+  $$("#practiceModeTabs .pm-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.srsmode === state.srsMode);
+  });
+
+  if (!keepRound) {
+    // Prioritize weak/due items first when in 'all' scope, then random fresh items (10 per round)
+    let ordered = shuffleArr(res.pool);
+    if (state.practiceScope === "all") {
+      const dueFirst = shuffleArr(res.pool.filter((x) => x.is_due || x.is_weak)).slice(0, 3);
+      const dueKeys = new Set(dueFirst.map((x) => x.key));
+      const rest = shuffleArr(res.pool.filter((x) => !dueKeys.has(x.key)));
+      ordered = [...dueFirst, ...rest].slice(0, 10);
+    } else {
+      ordered = ordered.slice(0, 10);
+    }
+    state.practiceRound = ordered;
+    state.srsIdx = 0;
+    state.practiceHits = 0;
+    state.practiceMissed = [];
+    state.srsRevealed = false;
+    state.srsHintLevel = 0;
+  }
 
   renderSrsDeck();
   renderAllSrsCards();
   loadStatsDashboard();
 }
 
-function pickQuizTypeForCard(idx) {
-  if (state.srsMode !== "mixed") return state.srsMode;
-  return ["audio", "chinglish", "output"][idx % 3];
+function stopPracticeMic() {
+  state.practiceListening = false;
+  if (state.practiceRec) {
+    try { state.practiceRec.stop(); } catch (_) {}
+    state.practiceRec = null;
+  }
+}
+
+function buildHintText(phrase, level) {
+  const clean = String(phrase || "").replace(/\s*\+\s*v-ing/gi, "").trim();
+  const words = clean.split(/\s+/);
+  if (level === 1) {
+    return words.map((w) => w[0] + "_".repeat(Math.max(1, w.length - 1))).join("  ");
+  }
+  return words.map((w, i) => (i === 0 ? w : w[0] + "_".repeat(Math.max(1, w.length - 1)))).join("  ");
 }
 
 function renderSrsDeck() {
+  stopPracticeMic();
   const container = $("#srsDeckContainer");
-  const pool = state.srsDue.length ? state.srsDue : state.srsAll;
+  const pool = state.practiceRound || [];
+  const total = pool.length;
 
-  if (!pool.length) {
-    container.innerHTML = `<div class="empty-state">目前還沒有收藏任何道地語塊！去「跟讀室 Stage 2」點擊 ⭐ 加入你想記住的道地表達吧。</div>`;
+  $("#roundProgressWrap").classList.toggle("hidden", total === 0);
+
+  if (!total) {
+    const emptyMsg =
+      state.practiceScope === "due"
+        ? "目前沒有到期錯題！切換到「🔥 全部題庫」直接挑戰全站 140+ 個道地表達吧。"
+        : "這個篩選範圍目前沒有題目，試著切換「全部題庫」或「全部主題」！";
+    container.innerHTML = `
+      <div class="empty-state">
+        <p>${emptyMsg}</p>
+        <button class="primary-btn sm" id="switchAllScopeBtn">🔥 切換全部題庫開始考我</button>
+      </div>`;
+    $("#switchAllScopeBtn")?.addEventListener("click", () => {
+      state.practiceScope = "all";
+      state.practiceTopic = "all";
+      $("#practiceTopicSelect").value = "all";
+      loadReviewTab(false);
+    });
     return;
   }
 
-  if (state.srsIdx >= pool.length) {
+  // Round Completed Summary Screen!
+  if (state.srsIdx >= total) {
+    $("#roundProgressLbl").textContent = `回合完成（${total} / ${total} 題）`;
+    $("#roundScoreLbl").textContent = `答對 ${state.practiceHits} / ${total} 題`;
+    $("#roundProgressFill").style.width = "100%";
+
+    const acc = Math.round((state.practiceHits / total) * 100);
+    const missedHtml = state.practiceMissed.length
+      ? `
+        <div class="missed-recap">
+          <div style="font-size:12.5px; font-weight:700; color:var(--ink-muted); margin-bottom:8px;">本回合卡關表達（已自動排入明日複習）：</div>
+          ${state.practiceMissed
+            .map(
+              (m) => `
+              <div class="missed-row">
+                <div><b>${escapeHtml(m.phrase)}</b> <span class="muted">— ${escapeHtml(m.meaning_zh)}</span></div>
+                <button class="ghost-btn sm recap-speak" data-txt="${escapeHtml(m.phrase)}">🔊</button>
+              </div>`
+            )
+            .join("")}
+        </div>`
+      : `<p style="color:var(--teal); font-weight:700; margin:12px 0;">🔥 全部命中！你的道地英文反應超快！</p>`;
+
     container.innerHTML = `
       <div class="srs-card-stage" style="text-align:center;">
-        <div style="font-size:40px;">🎉</div>
-        <h3>今日到期語塊複習完成！</h3>
-        <p class="muted">間隔重複演算法已自動為每個語塊排好下次黃金複習日。</p>
-        <button class="primary-btn" id="restartSrsBtn" style="margin-top:10px;">再複習全部語塊一輪</button>
+        <div style="font-size:38px;">${acc >= 80 ? "🏆" : "💪"}</div>
+        <h3 style="margin:6px 0 4px;">本回合口說戰報：${acc}% 命中</h3>
+        <p class="muted">共完成 ${total} 題，一次說對 ${state.practiceHits} 題</p>
+        ${missedHtml}
+        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:16px;">
+          ${state.practiceMissed.length ? `<button class="ghost-btn" id="retryMissedBtn">🔁 立刻重練這 ${state.practiceMissed.length} 題</button>` : ""}
+          <button class="primary-btn" id="restartSrsBtn">🎲 再抽 10 題繼續練</button>
+        </div>
       </div>`;
-    $("#restartSrsBtn").addEventListener("click", () => {
-      state.srsDue = [];
+
+    $$(".recap-speak").forEach((b) => b.addEventListener("click", () => speakNative(b.dataset.txt)));
+    $("#retryMissedBtn")?.addEventListener("click", () => {
+      state.practiceRound = [...state.practiceMissed];
       state.srsIdx = 0;
+      state.practiceHits = 0;
+      state.practiceMissed = [];
       state.srsRevealed = false;
+      state.srsHintLevel = 0;
       renderSrsDeck();
     });
+    $("#restartSrsBtn").addEventListener("click", () => loadReviewTab(false));
     return;
   }
 
   const card = pool[state.srsIdx];
-  const qType = pickQuizTypeForCard(state.srsIdx);
+  const pct = Math.round(((state.srsIdx + 1) / total) * 100);
+  $("#roundProgressLbl").textContent = `第 ${state.srsIdx + 1} / ${total} 題`;
+  $("#roundScoreLbl").textContent = `本回合答對 ${state.practiceHits} 題`;
+  $("#roundProgressFill").style.width = `${pct}%`;
+
   const cleanPhrase = card.phrase.replace(/\s*\+\s*V-ing/i, "").trim();
+  const safeRe = new RegExp(cleanPhrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig");
   const clozeSentence = escapeHtml(card.context_sentence || card.phrase).replace(
-    new RegExp(cleanPhrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig"),
+    safeRe,
     `<span class="cloze-blank">________</span>`
   );
 
-  let questionHtml = "";
-  if (qType === "audio") {
-    questionHtml = `
-      <span class="srs-q-badge">🎧 原音聽寫填空（Audio Cloze） · 第 ${state.srsIdx + 1}/${pool.length} 題</span>
-      <p class="muted">點擊播放原 YouTube 片段該句原音，聽出空白處的道地語塊！</p>
-      <button class="primary-btn sm" id="btnPlaySrsClip" style="margin:8px 0;">▶ 播放原片原音（${fmtSec(card.start_sec)}）</button>
-      <div class="srs-cloze-sentence">${clozeSentence}</div>
-      <div class="muted" style="margin-bottom:10px;">中文提示：${escapeHtml(card.meaning_zh)}</div>
-      <div class="srs-input-row">
-        <input type="text" id="srsAnswerInput" placeholder="輸入或口說聽到的道地語塊..." />
-        <button class="ghost-btn sm" id="btnSrsDictate">🎤</button>
-        <button class="primary-btn sm" id="btnCheckSrsAns">核對</button>
-      </div>`;
-  } else if (qType === "chinglish") {
-    questionHtml = `
-      <span class="srs-q-badge">🔄 中式翻道地（Chinglish → Native） · 第 ${state.srsIdx + 1}/${pool.length} 題</span>
-      <div style="font-size:18px; font-weight:700; margin:10px 0;">中文語意：${escapeHtml(card.meaning_zh)}</div>
-      ${card.chinglish_contrast ? `<div class="contrast-line" style="font-size:14px; margin-bottom:12px;">別再直譯說：<s>${escapeHtml(card.chinglish_contrast)}</s> — 母語者會怎麼說？</div>` : ""}
-      <div class="srs-input-row">
-        <input type="text" id="srsAnswerInput" placeholder="輸入或口說更道地的英文說法..." />
-        <button class="ghost-btn sm" id="btnSrsDictate">🎤</button>
-        <button class="primary-btn sm" id="btnCheckSrsAns">核對</button>
-      </div>`;
-  } else {
-    questionHtml = `
-      <span class="srs-q-badge">✍️ 微情境主動造句（Micro-Output） · 第 ${state.srsIdx + 1}/${pool.length} 題</span>
-      <div style="font-size:18px; font-weight:800; color:var(--primary); margin:8px 0;">${escapeHtml(card.phrase)}</div>
-      <div class="muted" style="margin-bottom:10px;">意思：${escapeHtml(card.meaning_zh)} — 請用這個語塊造一句跟自己生活相關的英文！</div>
-      <div class="srs-input-row">
-        <input type="text" id="srsAnswerInput" placeholder="輸入或口說你的造句..." />
-        <button class="ghost-btn sm" id="btnSrsDictate">🎤</button>
-        <button class="primary-btn sm" id="btnCheckSrsOutput">AI 檢查</button>
+  let modeBody = "";
+
+  if (state.srsMode === "speak") {
+    // VOICE-FIRST SPEAKING MODE — super clean, big mic button front and center!
+    modeBody = `
+      <div class="drill-meta-row">
+        <span class="soft-tag">${escapeHtml(card.source_label)}</span>
+        <span class="muted">請用英文直接開口說出這個意思</span>
       </div>
-      <div id="srsOutputFb" class="hidden"></div>`;
+      <div class="drill-prompt-zh">${escapeHtml(card.meaning_zh)}</div>
+      ${
+        card.chinglish_contrast
+          ? `<div class="drill-trap">避開中式直譯：<s>${escapeHtml(card.chinglish_contrast)}</s></div>`
+          : ""
+      }
+      <div id="hintDisplayBox" class="hint-box hidden"></div>
+
+      <div class="voice-stage">
+        <button class="big-mic-btn" id="btnBigSpeak">
+          <span class="mic-ico">🎙️</span>
+          <span id="bigSpeakLbl">按下開始開口說</span>
+        </button>
+        <div class="voice-live-box hidden" id="voiceLiveBox">正在聆聽…</div>
+      </div>
+
+      <div class="voice-aux-row">
+        <button class="ghost-btn sm" id="btnGiveHint">💡 給字首提示</button>
+        <button class="ghost-btn sm" id="btnRevealSrs">👀 直接看答案</button>
+      </div>
+    `;
+  } else if (state.srsMode === "audio") {
+    // SILENT-FRIENDLY AUDIO CLOZE MODE
+    modeBody = `
+      <div class="drill-meta-row">
+        <span class="soft-tag">${escapeHtml(card.source_label)}</span>
+        <span class="muted">先聽原音，打字填出漏掉的道地語塊</span>
+      </div>
+      <div style="margin:12px 0;">
+        <button class="primary-btn sm" id="btnPlaySrsClip">
+          ${card.youtube_id ? `▶ 播放原片原音（${fmtSec(card.start_sec)}）` : "🔊 播放美式例句發音"}
+        </button>
+      </div>
+      <div class="srs-cloze-sentence">${clozeSentence}</div>
+      <div class="muted" style="margin-bottom:12px;">中文提示：${escapeHtml(card.meaning_zh)}</div>
+      <div class="srs-input-row">
+        <input type="text" id="srsAnswerInput" placeholder="輸入你聽到的道地英文表達..." autocomplete="off" />
+        <button class="primary-btn sm" id="btnCheckSrsAns">核對</button>
+      </div>
+      <div class="voice-aux-row">
+        <button class="ghost-btn sm" id="btnGiveHint">💡 字首提示</button>
+        <button class="ghost-btn sm" id="btnRevealSrs">👀 看答案</button>
+      </div>
+      <div id="hintDisplayBox" class="hint-box hidden"></div>
+    `;
+  } else {
+    // SILENT-FRIENDLY CHINGLISH -> NATIVE MODE
+    modeBody = `
+      <div class="drill-meta-row">
+        <span class="soft-tag">${escapeHtml(card.source_label)}</span>
+        <span class="muted">把中式想法換成道地母語說法（打字）</span>
+      </div>
+      <div class="drill-prompt-zh">${escapeHtml(card.meaning_zh)}</div>
+      ${
+        card.chinglish_contrast
+          ? `<div class="drill-trap">別再直譯說：<s>${escapeHtml(card.chinglish_contrast)}</s></div>`
+          : ""
+      }
+      <div class="srs-input-row" style="margin-top:14px;">
+        <input type="text" id="srsAnswerInput" placeholder="輸入更道地的英文說法..." autocomplete="off" />
+        <button class="primary-btn sm" id="btnCheckSrsAns">核對</button>
+      </div>
+      <div class="voice-aux-row">
+        <button class="ghost-btn sm" id="btnGiveHint">💡 字首提示</button>
+        <button class="ghost-btn sm" id="btnRevealSrs">👀 看答案</button>
+      </div>
+      <div id="hintDisplayBox" class="hint-box hidden"></div>
+    `;
   }
 
   container.innerHTML = `
     <div class="srs-card-stage">
-      ${!state.srsDue.length ? `<div class="muted" style="margin-bottom:8px;">✨ 今日到期已清空 — 以下為自由強化複習模式</div>` : ""}
-      ${questionHtml}
-      <div id="srsCheckBadge" class="hidden" style="margin-bottom:10px; font-weight:700;"></div>
-      <button class="ghost-btn full-w ${state.srsRevealed ? "hidden" : ""}" id="btnRevealSrs">顯示完整解析與自評</button>
+      ${modeBody}
+      <div id="srsCheckBadge" class="drill-feedback hidden"></div>
+
       <div class="srs-reveal ${state.srsRevealed ? "" : "hidden"}" id="srsRevealBox">
-        <div style="font-size:20px; font-weight:800; color:var(--primary);">${escapeHtml(card.phrase)}</div>
-        <div style="font-weight:600; margin:4px 0;">${escapeHtml(card.meaning_zh)}</div>
-        ${card.connected_speech ? `<div class="speech-tip" style="margin:6px 0;">🗣️ ${escapeHtml(card.connected_speech)}</div>` : ""}
-        <div class="muted">原片語境：${escapeHtml(card.context_sentence)}</div>
-        <div style="margin-top:12px; font-size:12px; font-weight:700; color:var(--ink-muted);">根據剛剛的提取流暢度評分（SM-2 自動排程下次複習）：</div>
-        <div class="rating-grid">
-          <button class="rate-btn q1" data-q="1"><b>忘記了</b><small>1 天後重練</small></button>
-          <button class="rate-btn q2" data-q="2"><b>有點卡</b><small>縮短間隔</small></button>
-          <button class="rate-btn q3" data-q="3"><b>記住了</b><small>標準曲線</small></button>
-          <button class="rate-btn q4" data-q="4"><b>超直覺</b><small>拉長間隔</small></button>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <div style="font-size:21px; font-weight:800; color:var(--ink);">${escapeHtml(card.phrase)}</div>
+          <div style="display:flex; gap:6px;">
+            <button class="ghost-btn sm" id="btnSpeakModel">🔊 聽標準發音</button>
+            ${card.youtube_id ? `<button class="ghost-btn sm" id="btnReplayYt">▶ 聽原片</button>` : ""}
+          </div>
+        </div>
+        ${card.connected_speech ? `<div class="speech-tip" style="margin:8px 0;">🗣️ 連音提示：${escapeHtml(card.connected_speech)}</div>` : ""}
+        <div class="hf-example" style="margin-top:8px;">
+          <div><b>原片 / 實戰例句：</b>${escapeHtml(card.context_sentence)}</div>
+          ${card.example_zh ? `<div class="muted" style="font-size:12px;">${escapeHtml(card.example_zh)}</div>` : ""}
+        </div>
+
+        <div style="margin-top:14px; font-size:12px; font-weight:700; color:var(--ink-muted);">這題對你來說多順口？（系統會自動決定幾天後再考你）</div>
+        <div class="rating-grid three-cols">
+          <button class="rate-btn q1" data-q="1"><b>還不熟</b><small>明天再考我</small></button>
+          <button class="rate-btn q2" data-q="3"><b>想一下會</b><small>幾天後複習</small></button>
+          <button class="rate-btn q4" data-q="4"><b>秒答超順</b><small>拉長間隔</small></button>
         </div>
       </div>
     </div>`;
 
-  let outputPassed = false;
-  $("#btnPlaySrsClip")?.addEventListener("click", () => {
-    if (card.youtube_id) playSrsClip(card.youtube_id, card.start_sec, card.end_sec);
-    else speakNative(card.context_sentence || card.phrase);
-  });
-  $("#btnSrsDictate")?.addEventListener("click", () => dictateIntoInput($("#srsAnswerInput")));
+  let gotItRight = false;
 
-  $("#btnCheckSrsAns")?.addEventListener("click", () => {
-    const val = ($("#srsAnswerInput")?.value || "").trim().toLowerCase();
-    const target = cleanPhrase.toLowerCase();
+  const showReveal = () => {
+    state.srsRevealed = true;
+    $("#srsRevealBox")?.classList.remove("hidden");
+  };
+
+  // Hint button
+  $("#btnGiveHint")?.addEventListener("click", () => {
+    state.srsHintLevel = Math.min(2, state.srsHintLevel + 1);
+    const hb = $("#hintDisplayBox");
+    hb.textContent = `💡 提示：${buildHintText(card.phrase, state.srsHintLevel)}`;
+    hb.classList.remove("hidden");
+  });
+
+  // Reveal button
+  $("#btnRevealSrs")?.addEventListener("click", () => {
+    showReveal();
+    speakNative(cleanPhrase);
+  });
+
+  // Audio playback buttons
+  const playClip = () => {
+    if (card.youtube_id) playSrsClip(card.youtube_id, card.start_sec, card.end_sec);
+    else speakNative(card.context_sentence || cleanPhrase);
+  };
+  $("#btnPlaySrsClip")?.addEventListener("click", playClip);
+  $("#btnReplayYt")?.addEventListener("click", playClip);
+  $("#btnSpeakModel")?.addEventListener("click", () => speakNative(cleanPhrase));
+
+  // Voice-First Big Mic Button (Speak Mode)
+  $("#btnBigSpeak")?.addEventListener("click", () => {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      showToast("此瀏覽器不支援語音辨識，建議改用 Chrome / Safari，或切到「中式翻道地」打字練習！");
+      return;
+    }
+
+    if (state.practiceListening) {
+      stopPracticeMic();
+      return;
+    }
+
+    const btn = $("#btnBigSpeak");
+    const lbl = $("#bigSpeakLbl");
+    const live = $("#voiceLiveBox");
+    let heard = "";
+
+    const rec = new SpeechRec();
+    rec.lang = "en-US";
+    rec.continuous = false;
+    rec.interimResults = true;
+
+    rec.onstart = () => {
+      state.practiceListening = true;
+      btn.classList.add("listening");
+      lbl.textContent = "聆聽中… 說完自動核對（點此停止）";
+      live.classList.remove("hidden");
+      live.textContent = "🎙️ 請直接用英文說出來…";
+    };
+
+    rec.onresult = (ev) => {
+      let txt = "";
+      for (let i = 0; i < ev.results.length; i++) txt += ev.results[i][0].transcript + " ";
+      heard = txt.trim();
+      live.textContent = `你說：「${heard}」`;
+    };
+
+    rec.onend = () => {
+      state.practiceListening = false;
+      btn.classList.remove("listening");
+      lbl.textContent = "🎙️ 再說一次";
+      if (!heard) {
+        live.textContent = "沒有收到聲音，再點一次大聲說看看！";
+        return;
+      }
+      const chk = window.ShadowEngine.checkSpokenAnswer(card.phrase, heard);
+      const badge = $("#srsCheckBadge");
+      badge.classList.remove("hidden");
+      if (chk.passed) {
+        gotItRight = true;
+        badge.className = "drill-feedback ok";
+        badge.innerHTML = `✅ <strong>漂亮！命中 ${chk.score}%</strong>（辨識：「${escapeHtml(heard)}」）`;
+        showReveal();
+      } else {
+        badge.className = "drill-feedback warn";
+        const toks = (chk.tokens || []).map((t) => `<span class="${t.matched ? "tok-ok" : "tok-miss"}">${escapeHtml(t.word)}</span>`).join(" ");
+        badge.innerHTML = `
+          <div>💡 <strong>差一點（${chk.score}%）</strong>— 你說了：「${escapeHtml(heard)}」</div>
+          <div class="diff-tokens" style="margin-top:6px;">${toks}</div>
+          <div class="muted" style="font-size:12px;">可按「再說一次」直接挑戰，或看下方解答跟著唸一遍！</div>`;
+        showReveal();
+      }
+    };
+
+    rec.onerror = () => {
+      state.practiceListening = false;
+      btn.classList.remove("listening");
+      lbl.textContent = "🎙️ 按下開始開口說";
+      live.textContent = "麥克風無法收音，請確認已允許麥克風權限。";
+    };
+
+    state.practiceRec = rec;
+    try { rec.start(); } catch (_) {}
+  });
+
+  // Text answer check (Audio Cloze & Chinglish modes)
+  const checkTyped = () => {
+    const val = ($("#srsAnswerInput")?.value || "").trim();
+    if (!val) return showToast("請先輸入答案，或點「看答案」");
+    const chk = window.ShadowEngine.checkSpokenAnswer(card.phrase, val);
     const badge = $("#srsCheckBadge");
     badge.classList.remove("hidden");
-    if (val && (val.includes(target) || (target.includes(val) && val.length >= 4))) {
-      badge.style.color = "var(--teal)";
-      badge.textContent = "✅ 精準命中道地語塊！";
+    if (chk.passed) {
+      gotItRight = true;
+      badge.className = "drill-feedback ok";
+      badge.innerHTML = `✅ <strong>答對了！（命中 ${chk.score}%）</strong>`;
     } else {
-      badge.style.color = "var(--amber)";
-      badge.textContent = `👀 差一點點！參考答案是「${card.phrase}」`;
+      badge.className = "drill-feedback warn";
+      badge.innerHTML = `👀 <strong>差一點！</strong> 道地說法是 <b>${escapeHtml(card.phrase)}</b>`;
     }
-    state.srsRevealed = true;
-    $("#srsRevealBox").classList.remove("hidden");
-    $("#btnRevealSrs").classList.add("hidden");
+    showReveal();
+  };
+  $("#btnCheckSrsAns")?.addEventListener("click", checkTyped);
+  $("#srsAnswerInput")?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") checkTyped();
   });
 
-  $("#btnCheckSrsOutput")?.addEventListener("click", async () => {
-    const val = ($("#srsAnswerInput")?.value || "").trim();
-    if (!val) return showToast("請先輸入或說出造句！");
-    const fb = $("#srsOutputFb");
-    fb.classList.remove("hidden");
-    fb.innerHTML = `<div class="muted">正在檢查自然度…</div>`;
-    const res = await window.ShadowEngine.evaluateOutput({
-      cardId: card.id,
-      userSentence: val,
-      targetPhrases: [cleanPhrase],
-      scenarioZh: `使用「${card.phrase}（${card.meaning_zh}）」造一個自然英文句子`,
-    });
-    outputPassed = res.naturalness_score >= 65;
-    fb.innerHTML = `
-      <div class="eval-result" style="margin:8px 0 12px;">
-        <b>自然度 ${res.naturalness_score} 分</b> — ${escapeHtml(res.feedback_zh)}
-        <div class="rewrite-box">${escapeHtml(res.native_rewrite)}</div>
-      </div>`;
-    state.srsRevealed = true;
-    $("#srsRevealBox").classList.remove("hidden");
-    $("#btnRevealSrs").classList.add("hidden");
-  });
-
-  $("#btnRevealSrs")?.addEventListener("click", () => {
-    state.srsRevealed = true;
-    $("#srsRevealBox").classList.remove("hidden");
-    $("#btnRevealSrs").classList.add("hidden");
-  });
-
+  // Rating & next card
   $$(".rate-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const res = window.ShadowEngine.reviewSrsCard(card.id, Number(btn.dataset.q), outputPassed);
-      showToast(`已排程！下次複習：${res.interval_days} 天後`);
+      const q = Number(btn.dataset.q);
+      const passed = q >= 3 || gotItRight;
+      const res = window.ShadowEngine.recordPracticeAttempt(card, q, passed);
+      if (q === 1) {
+        state.practiceMissed.push(card);
+      } else {
+        state.practiceHits++;
+      }
+      showToast(q === 1 ? "已加入錯題，明天再考你！" : `記住了！${res.interval_days} 天後再複習`);
       state.srsIdx++;
       state.srsRevealed = false;
+      state.srsHintLevel = 0;
+
       const latest = window.ShadowEngine.getDueSrs();
       state.srsAll = latest.all;
       updateDueBadges(latest.due_count);
@@ -1506,13 +1757,28 @@ function init() {
       if (b.dataset.subtab === "stats") loadStatsDashboard();
     });
   });
-  $$(".mode-chip").forEach((b) => {
+  $$("#practiceModeTabs .pm-btn").forEach((b) => {
     b.addEventListener("click", () => {
       state.srsMode = b.dataset.srsmode;
-      $$(".mode-chip").forEach((x) => x.classList.toggle("active", x === b));
+      $$("#practiceModeTabs .pm-btn").forEach((x) => x.classList.toggle("active", x === b));
       state.srsRevealed = false;
+      state.srsHintLevel = 0;
       renderSrsDeck();
     });
+  });
+  $$("#practiceScopePills .f-pill").forEach((b) => {
+    b.addEventListener("click", () => {
+      state.practiceScope = b.dataset.scope;
+      loadReviewTab(false);
+    });
+  });
+  $("#practiceTopicSelect").addEventListener("change", (e) => {
+    state.practiceTopic = e.target.value;
+    loadReviewTab(false);
+  });
+  $("#btnShuffleRound").addEventListener("click", () => {
+    loadReviewTab(false);
+    showToast("🎲 已重新抽取新的一組 10 題！");
   });
 
   $("#openSettingsBtnDesktop").addEventListener("click", openSettingsModal);
