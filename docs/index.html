@@ -556,10 +556,71 @@
     </div>
   </div>
 
+  <!-- High-Frequency Expression Scenario & Roleplay Drawer Modal -->
+  <div id="hfDetailModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-wide">
+      <div class="modal-head">
+        <div>
+          <span class="topic-chip" id="hfdCategory">場景</span>
+          <h3 id="hfdPhrase" style="margin-top:6px;">Expression</h3>
+        </div>
+        <button class="icon-btn" id="closeHfDetailBtn">✕</button>
+      </div>
+      <div class="modal-body hfd-scroll">
+        <div class="hfd-core">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <strong id="hfdMeaning" style="font-size:15.5px;">中文意思</strong>
+            <button class="ghost-btn sm" id="hfdSpeakMain">🔊 聽標準發音</button>
+          </div>
+          <div id="hfdContrast" class="contrast-line" style="margin-top:4px;"></div>
+          <div id="hfdTip" class="speech-tip" style="margin-top:6px;"></div>
+        </div>
+
+        <!-- 1. Real YouTube Clips & Related In-App Vlogs -->
+        <div class="hfd-section">
+          <div class="hfd-sec-title">📺 看母語者真實 YouTube 片段</div>
+          <div class="hfd-yt-links">
+            <a id="hfdYouglishLink" class="primary-btn sm" target="_blank" rel="noopener noreferrer">▶ YouGlish 聽真實 YouTube 講這句 ↗</a>
+            <a id="hfdYtSearchLink" class="ghost-btn sm" target="_blank" rel="noopener noreferrer">🎬 YouTube 看同情境實境影片 ↗</a>
+          </div>
+          <div id="hfdRelatedVlogs" class="hfd-related-vlogs"></div>
+        </div>
+
+        <!-- 2. Related Modifiers / Word Swaps Toolkit -->
+        <div class="hfd-section">
+          <div class="hfd-sec-title" id="hfdModTitle">🧩 同情境延伸替換詞（點一下聽發音）</div>
+          <div id="hfdModifiersGrid" class="hfd-mod-grid"></div>
+        </div>
+
+        <!-- 3. 4-Turn Real Dialogue + Interactive Voice Roleplay -->
+        <div class="hfd-section">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <div class="hfd-sec-title" style="margin:0;">🎭 4 回合真實多輪對話實戰</div>
+            <div style="display:flex; gap:6px;">
+              <button class="primary-btn sm" id="btnStartRoleplay">🎭 輪流語音對練</button>
+              <button class="ghost-btn sm hidden" id="btnAiGenDialogue">✨ AI 換新對話</button>
+            </div>
+          </div>
+          <div id="hfdDialogueBox" class="dialogue-box"></div>
+          <div id="roleplayDock" class="roleplay-dock hidden">
+            <div id="rpStatusText" class="rp-status">準備開始角色扮演…</div>
+            <div class="rp-controls">
+              <button class="rec-btn" id="btnRpSpeak">🎙️ 換你開口回話</button>
+              <button class="ghost-btn sm" id="btnRpListenModel">🔊 聽示範</button>
+              <button class="ghost-btn sm" id="btnRpNext">下一句 ⏭</button>
+            </div>
+            <div id="rpFeedback" class="drill-feedback hidden"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
 
   <script src="https://www.youtube.com/iframe_api"></script>
   <script src="./seed_data.js"></script>
+  <script src="./scenario_packs.js"></script>
   <script src="./engine.js"></script>
   <script src="./app.js"></script>
 </body>
