@@ -1,0 +1,18 @@
+{
+  "name": "ShadowFlow — 科學化英文跟讀室",
+  "short_name": "ShadowFlow",
+  "description": "透過 YouTube 四階段科學 Shadowing 與 SRS 間隔重複，真正吸收道地英文說法",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#4f46e5",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%234f46e5'/%3E%3Cpath d='M52 108c16-44 32-44 44 0s28 44 44 0' stroke='%23fff' stroke-width='16' stroke-linecap='round' fill='none'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}
