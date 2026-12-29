@@ -28,20 +28,23 @@
 
       <nav class="rail-nav">
         <button class="nav-btn active" data-tab="today">
-          <span class="nav-icon">☀️</span>
-          <span>今日學習</span>
+          <span class="nav-icon">🏠</span>
+          <span>首頁與今日</span>
         </button>
-        <button class="nav-btn" data-tab="explore">
-          <span class="nav-icon">🧭</span>
-          <span>探索與匯入</span>
-        </button>
+        <div class="rail-section-lbl">學習分類</div>
+        <button class="rail-mod-btn" data-railmod="vlog_basic"><span>🎬</span><span>Vlog 口語入門</span><em class="rail-cnt" id="rc_vlog_basic">15</em></button>
+        <button class="rail-mod-btn" data-railmod="vlog_adv"><span>💭</span><span>Vlog 口語進階</span><em class="rail-cnt" id="rc_vlog_adv">4</em></button>
+        <button class="rail-mod-btn" data-railmod="high_freq"><span>🗣️</span><span>口語高頻表達</span><em class="rail-cnt" id="rc_high_freq">36</em></button>
+        <button class="rail-mod-btn" data-railmod="workplace"><span>💼</span><span>職場口語</span><em class="rail-cnt" id="rc_workplace">3</em></button>
+        <button class="rail-mod-btn" data-railmod="ielts_ted"><span>🎯</span><span>雅思＆深度演講</span><em class="rail-cnt" id="rc_ielts_ted">5</em></button>
+        <div class="rail-section-lbl">練習與吸收</div>
         <button class="nav-btn" data-tab="studio">
           <span class="nav-icon">🎧</span>
           <span>跟讀室</span>
         </button>
         <button class="nav-btn" data-tab="review">
           <span class="nav-icon">🧠</span>
-          <span>複習與成長</span>
+          <span>SRS 複習與吸收</span>
           <span class="badge-pill hidden" id="railDueBadge">0</span>
         </button>
       </nav>
@@ -65,114 +68,100 @@
       </header>
 
       <main class="content-area">
-        <!-- TAB 1: TODAY -->
+        <!-- TAB 1: CALM EDITORIAL HOME -->
         <section id="tab-today" class="tab-view active">
-          <div class="today-hero">
-            <div class="today-greeting">
-              <div class="eyebrow">DAILY MICRO-SESSION · GITHUB PAGES PWA</div>
-              <h1>今天花 10 分鐘，把道地英文練進肌肉記憶</h1>
-              <p class="muted">系統依 6 大主題自動均衡推播，搭配 SRS 間隔複習與口說檢核，確保真的吸收。</p>
+          <div class="home-header">
+            <div>
+              <h1>ShadowFlow 英文跟讀室</h1>
+              <p class="muted">從真實生活 Vlog、職場實戰到雅思口說，用四階段跟讀＋記憶曲線真正吸收。</p>
             </div>
-            <div class="hero-metrics">
-              <div class="metric-card">
-                <div class="metric-val" id="todayMinutesVal">0.0</div>
-                <div class="metric-lbl">今日分鐘 / <span id="todayGoalLbl">10</span>m</div>
+            <div class="home-kpi-bar">
+              <div class="kpi-pill">
+                <strong id="todayMinutesVal">0.0</strong>
+                <span>今日分鐘 / <em id="todayGoalLbl" style="font-style:normal;">10</em>m</span>
               </div>
-              <div class="metric-card accent">
-                <div class="metric-val" id="todayDueVal">0</div>
-                <div class="metric-lbl">待複習語塊</div>
+              <div class="kpi-pill clickable" id="kpiDueCard">
+                <strong id="todayDueVal">0</strong>
+                <span>待複習語塊 →</span>
               </div>
-              <div class="metric-card">
-                <div class="metric-val" id="todayStreakVal">0</div>
-                <div class="metric-lbl">連續天數 🔥</div>
+              <div class="kpi-pill">
+                <strong id="todayStreakVal">0</strong>
+                <span>連續天數 🔥</span>
               </div>
             </div>
           </div>
 
-          <div class="section-head" style="flex-wrap:wrap; gap:8px;">
-            <h2>✨ 今日精選推播</h2>
+          <div class="section-head">
+            <h2>📂 學習分類總覽</h2>
+          </div>
+          <div class="home-directory-grid" id="homeDirectoryGrid"></div>
+
+          <div class="section-head" style="margin-top:26px;">
+            <h2>✨ 今日推薦微課程</h2>
             <div class="channel-mini-toggle" id="todayChannelToggle">
-              <button class="ch-mini-btn active" data-mod="vlog_basic">🎬 Vlog入門</button>
-              <button class="ch-mini-btn" data-mod="vlog_adv">💭 Vlog進階</button>
-              <button class="ch-mini-btn" data-mod="workplace">💼 職場</button>
-              <button class="ch-mini-btn" data-mod="ielts_ted">🎯 雅思</button>
+              <button class="ch-mini-btn active" data-mod="vlog_basic">Vlog入門</button>
+              <button class="ch-mini-btn" data-mod="vlog_adv">Vlog進階</button>
+              <button class="ch-mini-btn" data-mod="workplace">職場</button>
+              <button class="ch-mini-btn" data-mod="ielts_ted">雅思</button>
             </div>
           </div>
           <div id="dailyPickContainer" class="daily-pick-card">
-            <div class="skeleton-box">載入今日推薦中…</div>
+            <div class="skeleton-box" style="padding:20px;">載入今日推薦中…</div>
           </div>
 
-          <div class="quick-grid">
-            <div class="action-tile" id="quickHighFreqTile">
-              <div class="tile-emoji">🗣️</div>
-              <div>
-                <div class="tile-title">口語高頻表達庫（36 組）</div>
-                <div class="tile-sub">情緒 / 日常 / 社交 / 旅遊美食 / 職場 / 雅思，一鍵發音＋收進 SRS</div>
-              </div>
-              <span class="tile-arrow">→</span>
-            </div>
-            <div class="action-tile" id="quickReviewTile">
-              <div class="tile-emoji">🧠</div>
-              <div>
-                <div class="tile-title">開始 SRS 吸收複習</div>
-                <div class="tile-sub" id="quickReviewSub">原音聽寫填空 + 中翻道地 + 情境造句</div>
-              </div>
-              <span class="tile-arrow">→</span>
-            </div>
-            <div class="action-tile" id="quickImportTile">
-              <div class="tile-emoji">➕</div>
-              <div>
-                <div class="tile-title">自訂匯入任意 YouTube 影片</div>
-                <div class="tile-sub">貼上網址與逐字稿，自由歸類到口語 / 職場 / 雅思</div>
-              </div>
-              <span class="tile-arrow">→</span>
-            </div>
-          </div>
-
-          <div class="section-head" style="margin-top: 24px;">
+          <div class="section-head" style="margin-top: 26px;">
             <h2>🔬 科學四階段跟讀法</h2>
+            <button class="text-link" id="quickImportLink">➕ 自訂匯入 YouTube 影片</button>
           </div>
           <div class="method-strip">
-            <div class="method-step"><span>1</span><b>盲聽抓大意</b><small>遮蔽畫面與字幕，啟動大腦預測</small></div>
-            <div class="method-step"><span>2</span><b>道地解構</b><small>拆解語塊、中式對照與連音弱讀</small></div>
-            <div class="method-step"><span>3</span><b>精準跟讀</b><small>A-B單句循環＋變速＋錄音評分</small></div>
-            <div class="method-step"><span>4</span><b>去字幕輸出</b><small>遮字複述＋情境造句改寫驗證</small></div>
+            <div class="method-step"><span>STEP 1</span><b>盲聽抓大意</b><small>先不看字幕，訓練聽覺預測</small></div>
+            <div class="method-step"><span>STEP 2</span><b>道地語塊解構</b><small>中式對照＋連音標記＋收進 SRS</small></div>
+            <div class="method-step"><span>STEP 3</span><b>精準跟讀比對</b><small>A-B 單句循環＋變速＋錄音評分</small></div>
+            <div class="method-step"><span>STEP 4</span><b>去字幕輸出</b><small>遮字複述＋情境造句 AI 改寫</small></div>
           </div>
         </section>
 
         <!-- TAB 2: EXPLORE & IMPORT -->
         <section id="tab-explore" class="tab-view">
-          <!-- Level 1: 5 Granular Major Modules -->
-          <div class="module-nav-strip" id="exploreModuleStrip"></div>
-          <div class="module-banner" id="exploreModuleBanner"></div>
+          <div class="explore-top-bar">
+            <div class="module-nav-strip" id="exploreModuleStrip"></div>
+            <div class="search-filter-bar" id="videoSearchRow">
+              <div class="search-input-wrap">
+                <input type="text" id="lessonSearchInput" placeholder="🔍 搜尋課程標題、博主或話題（例如：Michelle、咖啡、旅遊、IELTS）..." />
+              </div>
+              <button class="filter-toggle-btn" id="toggleMobileFiltersBtn">🎛️ 篩選</button>
+            </div>
+          </div>
 
-          <!-- Level 2: Video Module Multi-Row Faceted Filters (Creator x Topic Tag x Stars x Mastery) -->
+          <!-- Level 2: Video Module Faceted Filters (Clean Single-Line Rails) -->
           <div id="videoCatalogSection">
-            <div class="facet-box">
+            <div class="quick-tag-rail" id="quickTagRail"></div>
+
+            <div class="facet-box mobile-collapsed" id="facetBoxPanel">
               <div class="facet-row">
-                <span class="facet-label">👤 博主</span>
+                <span class="facet-label">博主</span>
                 <div class="facet-pills" id="facetCreatorPills"></div>
               </div>
               <div class="facet-row">
-                <span class="facet-label">🏷️ 話題</span>
+                <span class="facet-label">話題</span>
                 <div class="facet-pills" id="facetTagPills"></div>
               </div>
               <div class="facet-row">
-                <span class="facet-label">⭐️ 難度</span>
+                <span class="facet-label">難度</span>
                 <div class="facet-pills" id="facetStarPills">
-                  <button class="f-pill active" data-stars="0">全部星等</button>
-                  <button class="f-pill" data-stars="1">⭐️ 入門生活</button>
-                  <button class="f-pill" data-stars="2">⭐️⭐️ 進階自然</button>
-                  <button class="f-pill" data-stars="3">⭐️⭐️⭐️ 母語快節奏</button>
+                  <button class="f-pill active" data-stars="0">全部</button>
+                  <button class="f-pill" data-stars="1">⭐️ 入門</button>
+                  <button class="f-pill" data-stars="2">⭐️⭐️ 進階</button>
+                  <button class="f-pill" data-stars="3">⭐️⭐️⭐️ 母語</button>
                 </div>
               </div>
               <div class="facet-row">
-                <span class="facet-label">📌 狀態</span>
+                <span class="facet-label">進度</span>
                 <div class="facet-pills" id="facetMasteryPills">
-                  <button class="f-pill active" data-mastery="all">全部進度</button>
+                  <button class="f-pill active" data-mastery="all">全部</button>
                   <button class="f-pill" data-mastery="new">未開始</button>
                   <button class="f-pill" data-mastery="practiced">跟讀中</button>
-                  <button class="f-pill" data-mastery="mastered">✅ 已吸收</button>
+                  <button class="f-pill" data-mastery="mastered">已吸收</button>
                 </div>
               </div>
             </div>
@@ -182,13 +171,13 @@
 
           <!-- Level 2 Alt: High-Frequency Spoken Expressions Bank -->
           <div id="highFreqSection" class="hidden">
-            <div class="facet-box">
+            <div class="facet-box" style="display:flex;">
               <div class="facet-row">
-                <span class="facet-label">🏷️ 場景</span>
+                <span class="facet-label">場景</span>
                 <div class="facet-pills" id="hfCategoryPills"></div>
               </div>
-              <div class="hf-search-row">
-                <input type="text" id="hfSearchInput" placeholder="🔍 搜尋道地表達或中文意思（例如：累癱、點餐、共識、雙面刃）..." />
+              <div>
+                <input type="text" id="hfSearchInput" style="width:100%; padding:9px 12px; border:1px solid var(--border); border-radius:9px; background:#fff;" placeholder="🔍 搜尋道地表達或中文意思（例如：累癱、點餐、共識、雙面刃）..." />
               </div>
             </div>
             <div class="hf-grid" id="hfCardsGrid"></div>
