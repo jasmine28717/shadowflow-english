@@ -13,6 +13,7 @@ const state = {
   exploreTag: "all",
   exploreStars: 0,
   exploreMastery: "all",
+  exploreQuery: "",
   hfCategory: "all",
   hfQuery: "",
   lesson: null,
@@ -172,6 +173,9 @@ function switchTab(tab) {
   state.tab = tab;
   $$(".tab-view").forEach((el) => el.classList.toggle("active", el.id === `tab-${tab}`));
   $$(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+  $$(".rail-mod-btn").forEach((b) => {
+    b.classList.toggle("active", tab === "explore" && b.dataset.railmod === state.exploreModule);
+  });
 
   if (tab === "today") loadToday();
   if (tab === "explore") loadExplore();
@@ -223,10 +227,38 @@ function loadToday() {
   $("#headerStreak").textContent = `🔥 ${data.streak_days} 天`;
   updateDueBadges(data.due_srs_count);
 
-  $("#quickReviewSub").textContent =
-    data.due_srs_count > 0
-      ? `目前有 ${data.due_srs_count} 個道地語塊到期，花 3 分鐘鎖進長期記憶`
-      : `目前共收藏 ${data.total_srs_count} 個語塊，可隨時進行強化複習`;
+  const mods = window.ShadowEngine.getModules();
+  mods.forEach((m) => {
+    const rc = $(`#rc_${m.id}`);
+    if (rc) rc.textContent = m.count;
+  });
+
+  $("#homeDirectoryGrid").innerHTML = mods
+    .map(
+      (m) => `
+      <button class="dir-card" data-dirmod="${m.id}">
+        <div class="dir-card-top">
+          <span class="dir-icon">${m.icon}</span>
+          <span class="dir-count">${m.count}${m.id === "high_freq" ? " 組" : " 堂"}</span>
+        </div>
+        <div class="dir-title">${escapeHtml(m.short)}</div>
+        <div class="dir-desc">${escapeHtml(m.desc)}</div>
+      </button>`
+    )
+    .join("");
+
+  $$("#homeDirectoryGrid .dir-card").forEach((c) => {
+    c.addEventListener("click", () => {
+      state.exploreModule = c.dataset.dirmod;
+      state.exploreCreator = "all";
+      state.exploreTag = "all";
+      state.exploreStars = 0;
+      state.exploreMastery = "all";
+      state.exploreQuery = "";
+      if ($("#lessonSearchInput")) $("#lessonSearchInput").value = "";
+      switchTab("explore");
+    });
+  });
 
   const aiBadge = $("#importAiBadge");
   if (aiBadge) {
@@ -244,26 +276,22 @@ function loadToday() {
     const chips = (pick.preview_chunks || [])
       .map((c) => `<span class="preview-chip">${escapeHtml(c.phrase)} · ${escapeHtml(c.meaning_zh)}</span>`)
       .join("");
-    const tagChips = (pick.tags || []).slice(0, 2).map((tg) => `<span class="topic-chip">#${escapeHtml(tg)}</span>`).join("");
+    const tagText = (pick.tags || []).slice(0, 3).map((t) => `#${t}`).join(" ");
 
     $("#dailyPickContainer").innerHTML = `
       <div class="pick-inner">
         <div class="pick-thumb">
           <img src="${ytThumb(pick.youtube_id)}" alt="${escapeHtml(pick.title)}" />
-          <div class="pick-thumb-overlay">
-            ${moduleBadge(pick.module)}
-            ${tagChips}
-            <span class="diff-chip">${starsText(pick.stars)} · ${pick.duration_sec}s</span>
-          </div>
+          <span class="thumb-dur">${pick.duration_sec}s</span>
         </div>
         <div class="pick-body">
-          <div class="muted" style="font-size:12px; font-weight:700;">👤 博主 / 來源：${escapeHtml(pick.creator || pick.channel)}</div>
+          <div class="pick-meta-line">${escapeHtml(pick.creator || pick.channel)} · ${escapeHtml(tagText)} · ${starsText(pick.stars)}</div>
           <h3>${escapeHtml(pick.title)}</h3>
           <p class="muted">${escapeHtml(pick.summary_zh)}</p>
           <div class="preview-chips">${chips}</div>
-          <div style="margin-top:6px; display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="primary-btn" id="startDailyPickBtn">🎧 開始今日四階段跟讀</button>
-            <button class="ghost-btn sm" id="goExploreAllBtn">逛本分類片單 →</button>
+          <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="primary-btn" id="startDailyPickBtn">開始跟讀</button>
+            <button class="ghost-btn sm" id="goExploreAllBtn">瀏覽同分類 →</button>
           </div>
         </div>
       </div>
@@ -295,12 +323,19 @@ function loadExplore() {
   state.topicMap = Object.fromEntries(state.topics.map((t) => [t.id, t]));
 
   const modules = window.ShadowEngine.getModules();
+  modules.forEach((m) => {
+    const rc = $(`#rc_${m.id}`);
+    if (rc) rc.textContent = m.count;
+  });
+  $$(".rail-mod-btn").forEach((b) => {
+    b.classList.toggle("active", state.tab === "explore" && b.dataset.railmod === state.exploreModule);
+  });
+
   $("#exploreModuleStrip").innerHTML = modules
     .map(
       (m) => `
       <button class="mod-tab ${state.exploreModule === m.id ? "active" : ""}" data-mod="${m.id}">
-        <span class="mod-ico">${m.icon}</span>
-        <span class="mod-name">${m.short}</span>
+        <span>${m.icon} ${m.short}</span>
         <em class="mod-cnt">${m.count}</em>
       </button>`
     )
@@ -317,13 +352,8 @@ function loadExplore() {
     });
   });
 
-  const activeMod = modules.find((m) => m.id === state.exploreModule) || modules[0];
-  $("#exploreModuleBanner").innerHTML = `
-    <strong>${activeMod.icon} ${activeMod.name}</strong>
-    <span class="muted">${activeMod.desc}</span>
-  `;
-
   const isHf = state.exploreModule === "high_freq";
+  $("#videoSearchRow").classList.toggle("hidden", isHf);
   $("#videoCatalogSection").classList.toggle("hidden", isHf);
   $("#highFreqSection").classList.toggle("hidden", !isHf);
 
@@ -332,11 +362,33 @@ function loadExplore() {
     return;
   }
 
-  // Dynamic multi-row facets: Creator x Topic Tag x Stars x Mastery
   const facets = window.ShadowEngine.getFilterFacets(state.exploreModule);
+  const activeFilterCount =
+    (state.exploreCreator !== "all" ? 1 : 0) +
+    (state.exploreTag !== "all" ? 1 : 0) +
+    (state.exploreStars > 0 ? 1 : 0) +
+    (state.exploreMastery !== "all" ? 1 : 0);
+
+  const fBtn = $("#toggleMobileFiltersBtn");
+  fBtn.textContent = activeFilterCount > 0 ? `🎛️ 篩選 (${activeFilterCount})` : "🎛️ 篩選";
+  fBtn.classList.toggle("has-active", activeFilterCount > 0);
+
+  // Quick single-line tag rail always visible above cards on mobile
+  $("#quickTagRail").innerHTML = [
+    `<button class="q-tag ${state.exploreTag === "all" ? "active" : ""}" data-qt="all">全部話題</button>`,
+    ...facets.tags.map(
+      (t) => `<button class="q-tag ${state.exploreTag === t.name ? "active" : ""}" data-qt="${escapeHtml(t.name)}">#${escapeHtml(t.name)}</button>`
+    ),
+  ].join("");
+  $$("#quickTagRail .q-tag").forEach((b) => {
+    b.addEventListener("click", () => {
+      state.exploreTag = b.dataset.qt;
+      loadExplore();
+    });
+  });
 
   $("#facetCreatorPills").innerHTML = [
-    `<button class="f-pill ${state.exploreCreator === "all" ? "active" : ""}" data-c="all">全部博主</button>`,
+    `<button class="f-pill ${state.exploreCreator === "all" ? "active" : ""}" data-c="all">全部</button>`,
     ...facets.creators.map(
       (c) => `<button class="f-pill ${state.exploreCreator === c.name ? "active" : ""}" data-c="${escapeHtml(c.name)}">${escapeHtml(c.name)} (${c.count})</button>`
     ),
@@ -349,9 +401,9 @@ function loadExplore() {
   });
 
   $("#facetTagPills").innerHTML = [
-    `<button class="f-pill ${state.exploreTag === "all" ? "active" : ""}" data-tg="all">全部話題</button>`,
+    `<button class="f-pill ${state.exploreTag === "all" ? "active" : ""}" data-tg="all">全部</button>`,
     ...facets.tags.map(
-      (t) => `<button class="f-pill ${state.exploreTag === t.name ? "active" : ""}" data-tg="${escapeHtml(t.name)}">#${escapeHtml(t.name)} (${t.count})</button>`
+      (t) => `<button class="f-pill ${state.exploreTag === t.name ? "active" : ""}" data-tg="${escapeHtml(t.name)}">${escapeHtml(t.name)} (${t.count})</button>`
     ),
   ].join("");
   $$("#facetTagPills .f-pill").forEach((b) => {
@@ -368,13 +420,23 @@ function loadExplore() {
     b.classList.toggle("active", b.dataset.mastery === state.exploreMastery);
   });
 
-  state.lessons = window.ShadowEngine.listLessons({
+  const q = (state.exploreQuery || "").trim().toLowerCase();
+  const base = window.ShadowEngine.listLessons({
     module: state.exploreModule,
     creator: state.exploreCreator,
     tag: state.exploreTag,
     stars: state.exploreStars,
     mastery: state.exploreMastery,
   });
+  state.lessons = q
+    ? base.filter(
+        (l) =>
+          l.title.toLowerCase().includes(q) ||
+          (l.creator || l.channel || "").toLowerCase().includes(q) ||
+          (l.tags || []).some((t) => t.toLowerCase().includes(q)) ||
+          (l.summary_zh || "").toLowerCase().includes(q)
+      )
+    : base;
   renderExploreGrid();
 }
 
@@ -441,28 +503,26 @@ function renderHighFreqSection() {
 function renderExploreGrid() {
   const grid = $("#exploreLessonGrid");
   if (!state.lessons.length) {
-    grid.innerHTML = `<div class="empty-state">目前篩選條件下沒有符合的課程，試著放寬「博主 / 話題 / 星等」條件，或展開下方自訂匯入 YouTube 影片！</div>`;
+    grid.innerHTML = `<div class="empty-state">找不到符合條件的課程，試著清除搜尋字或切換篩選條件！</div>`;
     return;
   }
   grid.innerHTML = state.lessons
     .map((l) => {
-      const tagsHtml = (l.tags || []).slice(0, 3).map((tg) => `<span class="topic-chip">#${escapeHtml(tg)}</span>`).join("");
+      const tagsHtml = (l.tags || []).slice(0, 3).map((tg) => `<span class="soft-tag">#${escapeHtml(tg)}</span>`).join("");
+      const dotText = { new: "• 未學", exposed: "• 已接觸", practiced: "• 跟讀中", mastered: "✓ 已吸收" }[l.mastery_status] || "• 未學";
       return `
         <article class="lesson-card" data-id="${l.id}">
           <div class="lesson-card-thumb">
             <img src="${ytThumb(l.youtube_id)}" alt="${escapeHtml(l.title)}" loading="lazy" />
-            <div class="card-thumb-badges">
-              ${moduleBadge(l.module)}
-              <span class="star-badge">${starsText(l.stars)}</span>
-            </div>
+            <span class="thumb-dur">${l.duration_sec}s</span>
           </div>
           <div class="lesson-card-body">
-            <div class="lesson-card-meta">
-              ${tagsHtml}
-              <span class="mastery-chip ${l.mastery_status}">${masteryLabel(l.mastery_status)}</span>
+            <div class="lesson-card-creator">
+              <span>${escapeHtml(l.creator || l.channel)} · ${starsText(l.stars)}</span>
+              <span class="status-dot ${l.mastery_status}">${dotText}</span>
             </div>
             <div class="lesson-card-title">${escapeHtml(l.title)}</div>
-            <p class="muted" style="font-size:12px;">👤 ${escapeHtml(l.creator || l.channel)} · ${l.duration_sec}s · ${l.chunk_count} 語塊</p>
+            <div class="lesson-card-tags">${tagsHtml}</div>
           </div>
         </article>
       `;
@@ -1334,12 +1394,38 @@ function saveCustomChunk() {
 
 function init() {
   $$(".nav-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+  $$(".rail-mod-btn").forEach((b) => {
+    b.addEventListener("click", () => {
+      state.exploreModule = b.dataset.railmod;
+      state.exploreCreator = "all";
+      state.exploreTag = "all";
+      state.exploreStars = 0;
+      state.exploreMastery = "all";
+      state.exploreQuery = "";
+      if ($("#lessonSearchInput")) $("#lessonSearchInput").value = "";
+      switchTab("explore");
+    });
+  });
   $$("#todayChannelToggle .ch-mini-btn").forEach((b) => {
     b.addEventListener("click", () => {
       state.todayModule = b.dataset.mod;
       $$("#todayChannelToggle .ch-mini-btn").forEach((x) => x.classList.toggle("active", x === b));
       loadToday();
     });
+  });
+  $("#kpiDueCard").addEventListener("click", () => switchTab("review"));
+  $("#quickImportLink").addEventListener("click", () => {
+    switchTab("explore");
+    const det = document.querySelector(".import-collapsible");
+    if (det) det.open = true;
+    setTimeout(() => $("#ytUrlInput").focus(), 200);
+  });
+  $("#lessonSearchInput").addEventListener("input", (e) => {
+    state.exploreQuery = e.target.value;
+    loadExplore();
+  });
+  $("#toggleMobileFiltersBtn").addEventListener("click", () => {
+    $("#facetBoxPanel").classList.toggle("mobile-collapsed");
   });
   $$("#facetStarPills .f-pill").forEach((b) => {
     b.addEventListener("click", () => {
@@ -1356,17 +1442,6 @@ function init() {
   $("#hfSearchInput").addEventListener("input", (e) => {
     state.hfQuery = e.target.value;
     renderHighFreqSection();
-  });
-  $("#quickHighFreqTile").addEventListener("click", () => {
-    state.exploreModule = "high_freq";
-    switchTab("explore");
-  });
-  $("#quickReviewTile").addEventListener("click", () => switchTab("review"));
-  $("#quickImportTile").addEventListener("click", () => {
-    switchTab("explore");
-    const det = document.querySelector(".import-collapsible");
-    if (det) det.open = true;
-    setTimeout(() => $("#ytUrlInput").focus(), 200);
   });
   $("#goSelectLessonBtn").addEventListener("click", () => switchTab("explore"));
   $("#importForm").addEventListener("submit", handleImportSubmit);
