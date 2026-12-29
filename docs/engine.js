@@ -1315,6 +1315,23 @@ ${JSON.stringify(compact)}
       return this.getSettings();
     },
 
+    async generateScenarioDialogue(expr) {
+      const db = loadDB();
+      const apiKey = db.settings.gemini_api_key || "";
+      if (!apiKey) return null;
+      const prompt = `你是頂尖英文口語教練。請圍繞這句高頻母語表達「${expr.phrase}（${expr.meaning_zh}）」，設計一段超自然、道地的 4 回合真實美式對話（A 對方先開口 → B 你自然用出該表達 → A 追問延伸 → B 進一步回應）。
+嚴格回傳 JSON：
+{
+  "dialogue": [
+    {"role":"other","speaker":"對方","en":"...","zh":"..."},
+    {"role":"you","speaker":"You 你","en":"...","zh":"..."},
+    {"role":"other","speaker":"對方","en":"...","zh":"..."},
+    {"role":"you","speaker":"You 你","en":"...","zh":"..."}
+  ]
+}`;
+      return await geminiGenerateJson(apiKey, prompt);
+    },
+
     exportBackupJson() {
       const db = loadDB();
       // Exclude API key from exported backup for safety
