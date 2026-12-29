@@ -1611,3 +1611,69 @@ body.hide-furigana ruby rt {
 @media (min-width: 720px) {
   .form-row.multi-2 { grid-template-columns: 2fr 1fr; }
 }
+
+/* Dual-Channel Vlog vs TED UI */
+.channel-mini-toggle {
+  display: inline-flex; background: var(--surface-soft);
+  padding: 3px; border-radius: 99px; gap: 3px; border: 1px solid var(--border);
+}
+.ch-mini-btn {
+  border: none; background: transparent; color: var(--ink-muted);
+  padding: 5px 11px; border-radius: 99px; font-size: 12px; font-weight: 700;
+}
+.ch-mini-btn.active { background: var(--primary); color: #fff; }
+
+.channel-tabs {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  margin-bottom: 14px;
+}
+.channel-tab {
+  border: 1.5px solid var(--border); background: var(--surface);
+  border-radius: 14px; padding: 11px 10px; text-align: left;
+  display: flex; flex-direction: column; gap: 2px;
+  transition: all 0.15s ease;
+}
+.channel-tab span { font-weight: 800; font-size: 13px; color: var(--ink); }
+.channel-tab small { font-size: 11px; color: var(--ink-muted); }
+.channel-tab.active {
+  border-color: var(--primary); background: var(--primary-soft);
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.12);
+}
+.channel-tab.active span { color: var(--primary); }
+
+.filter-toolbar { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.star-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.star-pills::-webkit-scrollbar { display: none; }
+.star-pill {
+  flex-shrink: 0; border: 1px solid var(--border); background: var(--surface);
+  color: var(--ink-muted); padding: 6px 12px; border-radius: 99px;
+  font-size: 12px; font-weight: 700;
+}
+.star-pill.active { background: var(--amber-soft); color: #b45309; border-color: #f59e0b; }
+
+.card-thumb-badges {
+  position: absolute; top: 8px; left: 8px; right: 8px;
+  display: flex; justify-content: space-between; align-items: center; gap: 6px;
+}
+.format-chip {
+  font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 99px;
+  backdrop-filter: blur(6px);
+}
+.format-chip.vlog { background: rgba(236, 72, 153, 0.92); color: #fff; }
+.format-chip.ted { background: rgba(15, 23, 42, 0.86); color: #fff; }
+.star-badge {
+  font-size: 11px; padding: 2px 8px; border-radius: 99px;
+  background: rgba(15, 23, 42, 0.78); color: #fde68a; font-weight: 700;
+}
+
+.import-collapsible {
+  margin-top: 22px; background: var(--surface);
+  border: 1px dashed var(--border); border-radius: 16px; padding: 14px 16px;
+}
+.import-collapsible summary {
+  cursor: pointer; font-weight: 700; color: var(--primary); font-size: 14px;
+}
+.form-row.multi-3 { display: grid; grid-template-columns: 1fr; gap: 8px; }
+@media (min-width: 720px) {
+  .form-row.multi-3 { grid-template-columns: 2fr 1fr 1fr; }
+}
