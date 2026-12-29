@@ -475,12 +475,7 @@ function renderHighFreqSection() {
       <div class="hf-card">
         <div class="hf-top">
           <span class="topic-chip">${escapeHtml(x.category)}</span>
-          <div style="display:flex; gap:6px;">
-            <button class="ghost-btn sm hf-speak-btn" data-text="${escapeHtml(x.phrase)}">🔊 發音</button>
-            <button class="srs-toggle-btn ${x.in_srs ? "saved" : ""}" data-hfid="${x.id}">
-              ${x.in_srs ? "⭐ 已收 SRS" : "☆ 收進 SRS"}
-            </button>
-          </div>
+          <button class="ghost-btn sm hf-speak-btn" data-text="${escapeHtml(x.phrase)}">🔊 聽發音</button>
         </div>
         <div class="hf-phrase">${escapeHtml(x.phrase)}</div>
         <div style="font-weight:700; font-size:14px;">${escapeHtml(x.meaning_zh)}</div>
@@ -496,14 +491,6 @@ function renderHighFreqSection() {
 
   $$("#hfCardsGrid .hf-speak-btn, #hfCardsGrid .inline-speak").forEach((btn) => {
     btn.addEventListener("click", () => speakNative(btn.dataset.text));
-  });
-  $$("#hfCardsGrid .srs-toggle-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const r = window.ShadowEngine.toggleHighFreqSrs(btn.dataset.hfid);
-      updateDueBadges(window.ShadowEngine.getDueSrs().due_count);
-      renderHighFreqSection();
-      showToast(r.in_srs ? "⭐ 已加入 SRS 間隔重複記憶庫！" : "已從複習庫移除");
-    });
   });
 }
 
@@ -717,9 +704,7 @@ function renderStage2Deconstruct() {
               <span class="chunk-phrase">${escapeHtml(c.phrase)}</span>
               <span class="reg-tag">${escapeHtml(c.register_tag)}</span>
             </div>
-            <button class="srs-toggle-btn ${c.in_srs ? "saved" : ""}" data-cid="${c.id}">
-              ${c.in_srs ? "⭐ 已在複習庫" : "☆ 加入 SRS"}
-            </button>
+            <button class="ghost-btn sm chunk-speak-btn" data-text="${escapeHtml(c.phrase)}">🔊 發音</button>
           </div>
           <div style="font-size:14px; font-weight:600;">${escapeHtml(c.meaning_zh)}</div>
           ${
@@ -732,17 +717,12 @@ function renderStage2Deconstruct() {
         </div>`
         )
         .join("")
-    : `<p class="muted">本課尚未拆解出語塊，你可以點右上角「+ 手動新增語塊」收藏喜歡的說法！</p>`;
+    : `<p class="muted">本課尚未拆解出語塊，你可以點右上角「+ 手動新增語塊」補充筆記！</p>`;
 
-  $$("#chunkCardsList .srs-toggle-btn").forEach((btn) => {
+  $$("#chunkCardsList .chunk-speak-btn").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
-      const cid = Number(btn.dataset.cid);
-      const res = window.ShadowEngine.toggleChunkSrs(state.lesson.id, cid);
-      state.lesson = window.ShadowEngine.getLesson(state.lesson.id);
-      renderStage2Deconstruct();
-      updateDueBadges(window.ShadowEngine.getDueSrs().due_count);
-      showToast(res.in_srs ? "⭐ 已加入 SRS 間隔重複記憶庫！" : "已從複習庫移除");
+      speakNative(btn.dataset.text.replace(/\s*\+\s*v-ing/gi, ""));
     });
   });
 
@@ -1114,7 +1094,6 @@ function loadReviewTab(keepRound = false) {
 
   $("#scopeAllCnt").textContent = `(${res.total_all})`;
   $("#scopeDueCnt").textContent = `(${res.due_count})`;
-  $("#scopeSavedCnt").textContent = `(${res.saved_count})`;
 
   $$("#practiceScopePills .f-pill").forEach((b) => {
     b.classList.toggle("active", b.dataset.scope === state.practiceScope);
@@ -1638,7 +1617,7 @@ function saveCustomChunk() {
   state.lesson = window.ShadowEngine.getLesson(state.lesson.id);
   renderStage2Deconstruct();
   updateDueBadges(window.ShadowEngine.getDueSrs().due_count);
-  showToast("⭐ 已收藏並加入 SRS 間隔複習！");
+  showToast("✅ 已新增，並自動納入「口說實戰」題庫！");
 }
 
 // ---------- Init ----------
