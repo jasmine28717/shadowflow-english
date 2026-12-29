@@ -1,4 +1,4 @@
-// Auto-generated curated 6-topic real-timestamp YouTube lessons for ShadowFlow Static PWA
+// ShadowFlow Curated Dual-Channel Dataset: 6 Everyday Vlogs & Dialogues + 6 TED Deep Dives
 window.SHADOWFLOW_TOPICS = [
   {
     "id": "daily",
@@ -45,6 +45,870 @@ window.SHADOWFLOW_TOPICS = [
 ];
 
 window.SHADOWFLOW_SEED_LESSONS = [
+  {
+    "youtube_id": "2xMAsJ2tzQ8",
+    "title": "Living Alone Diaries — 獨居日常與歲末暖心閒聊",
+    "channel": "Michelle Choi",
+    "topic": "daily",
+    "format": "vlog",
+    "stars": 1,
+    "subtopic": "居家日常",
+    "difficulty": "B1",
+    "duration_sec": 38,
+    "start_sec": 11.5,
+    "end_sec": 49.1,
+    "summary_zh": "超人氣紐約生活博主 Michelle Choi 在獨居日常 Vlog 開頭，用溫柔自然的日常美語跟大家打招呼、聊歲末心情轉換，句句都是和朋友聊天馬上用得到的口語！",
+    "why_authentic": "收錄 Vlog 與日常聊天最高頻表達（went by so fast / pop on here / sticking with me / full-on energy），語速友善清晰，入門首選！",
+    "gist_questions": [
+      {
+        "question": "Michelle 說她上週跟現在對假期的心情有什麼轉變？",
+        "options": [
+          "上週還提不起勁覺得不喜歡過節，現在卻變得元氣滿滿（full-on energy）",
+          "一直都很討厭冬天出門",
+          "因為工作太忙決定取消休假"
+        ],
+        "answer_index": 0,
+        "explanation": "她說 just last week I was 'Ugh I don't like the holiday times', but now I'm like full on energy, let's go!"
+      },
+      {
+        "question": "在正式開始影片前，她特別露面（pop on here）是為了做什麼？",
+        "options": [
+          "介紹她的新公寓租金",
+          "感謝大家這一年來的暖心留言與一路陪伴支持",
+          "分享她的蛋料理食譜"
+        ],
+        "answer_index": 1,
+        "explanation": "她說 I just wanna pop on here and just say thank you... for sticking with me for another year。"
+      }
+    ],
+    "output_prompt": {
+      "scenario_zh": "年底跟好朋友或同事傳語音/聊天，感嘆今年過得好快並感謝對方這一年來的陪伴（1～2 句自然英文）。",
+      "target_chunks": [
+        "went by so fast",
+        "sticking with me",
+        "pop on here"
+      ],
+      "sample_native_answer": "I can't believe it's already the end of the year—this year went by so fast! Thank you so much for sticking with me through everything."
+    },
+    "lines": [
+      {
+        "seq": 0,
+        "start_sec": 11.61,
+        "end_sec": 17.81,
+        "text_en": "Hello everyone and happy holiday. I cannot believe it's actually the end of the year.",
+        "text_zh": "哈囉大家，佳節愉快！我簡直不敢相信居然已經到了年底。",
+        "phonetic_tip": "end of the year 連讀成 en-do-the year；actually 輕快帶過。",
+        "is_key_sentence": 0
+      },
+      {
+        "seq": 1,
+        "start_sec": 17.82,
+        "end_sec": 20.16,
+        "text_en": "This year went by so fast.",
+        "text_zh": "這一年過得也太快了吧。",
+        "phonetic_tip": "went by 的 t 不爆破直接接 by；重音拉長在 so fast。",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 2,
+        "start_sec": 20.15,
+        "end_sec": 24.82,
+        "text_en": "Before we get on with the video, I just wanna pop on here and just say thank you,",
+        "text_zh": "在正式開始今天影片之前，我只想先上來露個面、跟大家說聲謝謝，",
+        "phonetic_tip": "get on with 連讀 ge-don-with；wanna 是 want to 的必學口語弱讀；pop on 連讀 po-pon。",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 3,
+        "start_sec": 24.82,
+        "end_sec": 33.53,
+        "text_en": "and all of your beautiful words, support, and all those people who I met in real life this year—you guys have really lifted me.",
+        "text_zh": "謝謝你們所有暖心的話、支持，還有今年在現實生活中遇見的大家——你們真的給了我滿滿力量。",
+        "phonetic_tip": "all of your 連讀 a-lo-vyer；met in 連讀 me-din；you guys 是最自然的美式「你們」。",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 4,
+        "start_sec": 33.53,
+        "end_sec": 36.97,
+        "text_en": "Thank you guys so much for sticking with me for another year.",
+        "text_zh": "非常感謝大家又陪著我走過了一年。",
+        "phonetic_tip": "for 弱讀成 fer；for another 連讀 fe-ra-no-ther。",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 5,
+        "start_sec": 36.97,
+        "end_sec": 44.11,
+        "text_en": "I feel like just last week I was like, 'Ugh, I don't like the holiday times.' But now I'm like full-on energy, let's go!",
+        "text_zh": "感覺好像才上個禮拜我還在說「唉，我不太喜歡過節」，但現在我整個人元氣滿滿，衝吧！",
+        "phonetic_tip": "I was like / I'm like 是母語者演繹當下心情 OS 的神級口語；full-on 連讀 fu-lon。",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 6,
+        "start_sec": 44.11,
+        "end_sec": 49.02,
+        "text_en": "Enjoy the rest of the video and wishing you guys a warm, warm happy holiday.",
+        "text_zh": "好好享受接下來的影片，也祝大家有個暖呼呼的快樂假期。",
+        "phonetic_tip": "rest of the 連讀 res-to-the；warm 疊字重複展現親切語氣。",
+        "is_key_sentence": 0
+      }
+    ],
+    "chunks": [
+      {
+        "line_seq": 1,
+        "phrase": "went by so fast",
+        "meaning_zh": "（時間）過得飛快、一轉眼就過去了",
+        "chinglish_contrast": "time passed very quickly",
+        "register_tag": "Casual",
+        "connected_speech": "wen-by so fast（t 吞音）",
+        "example_en": "The weekend went by so fast—I feel like I barely rested!",
+        "example_zh": "週末過得也太快了，感覺根本沒休息到！"
+      },
+      {
+        "line_seq": 2,
+        "phrase": "pop on here",
+        "meaning_zh": "（在鏡頭前/會議裡）快速露個面、上來打個招呼",
+        "chinglish_contrast": "appear on the camera quickly",
+        "register_tag": "Casual",
+        "connected_speech": "po-pon here（p 連 on）",
+        "example_en": "I just wanted to pop on here quickly to give you a status update.",
+        "example_zh": "我只是想快速上線跟大家同步一下最新進度。"
+      },
+      {
+        "line_seq": 4,
+        "phrase": "sticking with me",
+        "meaning_zh": "一直陪在我身邊、一路支持不離不棄",
+        "chinglish_contrast": "staying with me and supporting me",
+        "register_tag": "Casual",
+        "connected_speech": "sti-cking with me",
+        "example_en": "Thanks for sticking with me while I figured everything out.",
+        "example_zh": "謝謝你在我還在摸索的時候一直陪著我。"
+      },
+      {
+        "line_seq": 5,
+        "phrase": "full-on energy",
+        "meaning_zh": "元氣滿滿、火力全開的狀態（full-on = 十足的、全力的）",
+        "chinglish_contrast": "have very full energy",
+        "register_tag": "Casual",
+        "connected_speech": "fu-lon energy",
+        "example_en": "After a good coffee and a walk, I'm back to full-on energy.",
+        "example_zh": "喝杯好咖啡再散個步，我又回到活力滿滿的狀態了。"
+      }
+    ]
+  },
+  {
+    "youtube_id": "XnbCSboujF4",
+    "title": "73 Questions With Taylor Swift — 居家導覽＋超道地雙人快問快答",
+    "channel": "Vogue",
+    "topic": "interviews",
+    "format": "vlog",
+    "stars": 3,
+    "subtopic": "雙人對談",
+    "difficulty": "B2-C1",
+    "duration_sec": 48,
+    "start_sec": 5.2,
+    "end_sec": 53.0,
+    "summary_zh": "經典的一鏡到底實境居家對談！從開門寒暄、參觀房間到快問快答日常閒聊，完整聽見母語者真實聊天時怎麼自然接話、開玩笑與回應。",
+    "why_authentic": "一秒學會最自然的英文寒暄與回話（it's all good / what's keeping you busy / lost track of / what do you have going on over here），零教科書味！",
+    "gist_questions": [
+      {
+        "question": "主持人問她最近都在忙什麼（what's keeping you busy these days），她的回答是？",
+        "options": [
+          "在健身（working out）和準備葛萊美獎（Grammys）",
+          "正在環遊世界度假",
+          "正在拍一部新電影"
+        ],
+        "answer_index": 0,
+        "explanation": "她回答 I'm just working out and getting ready for Grammys。"
+      },
+      {
+        "question": "當她突然想到一首歌的靈感時，她第一件做的事是什麼？",
+        "options": [
+          "立刻打電話給製作人",
+          "用手機錄一段語音備忘錄（voice memo）哼下來，或寫在備忘錄裡",
+          "直接去彈鋼琴錄整首歌"
+        ],
+        "answer_index": 1,
+        "explanation": "她說 I record a voice memo of myself singing it or I write it down in my notes。"
+      }
+    ],
+    "output_prompt": {
+      "scenario_zh": "好久不見的外國朋友來你家作客，寒暄問你最近在忙什麼，用 1～2 句自然口語回答他！",
+      "target_chunks": [
+        "it's all good",
+        "keeping me busy",
+        "lost track of"
+      ],
+      "sample_native_answer": "Oh, it's all good, come on in! Work and learning English have been keeping me busy these days—I've totally lost track of how many coffees I've had this week."
+    },
+    "lines": [
+      {
+        "seq": 0,
+        "start_sec": 5.2,
+        "end_sec": 12.48,
+        "text_en": "Hey, hi, come in! Thank you so much for fitting a 73-question interview into your busy schedule. Oh, it's all good.",
+        "text_zh": "嗨，請進！非常感謝妳在百忙之中抽空接受 73 個快問快答訪談。喔，不會啦、小事一樁！",
+        "phonetic_tip": "come in 連讀 cu-min；it's all good 連讀 it-sall good（超道地「沒事/OK」）。",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 1,
+        "start_sec": 12.48,
+        "end_sec": 18.76,
+        "text_en": "All right, cool, let's do this. So what's keeping you busy these days? I'm just working out and getting ready for Grammys.",
+        "text_zh": "好，太棒了，我們開始吧。那妳最近都在忙些什麼？我就是運動健身，還有準備葛萊美獎。",
+        "phonetic_tip": "working out 連讀 wor-ki-ngout；getting ready 閃音 ge-dding ready。",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 2,
+        "start_sec": 18.76,
+        "end_sec": 25.56,
+        "text_en": "What's the most exciting thing in life right now? Grammys. What are you completely bored of in life right now? Clickbait.",
+        "text_zh": "現在人生中最讓妳興奮的事是？葛萊美。那妳現在徹底感到厭煩的事是？標題黨（點閱誘餌）。",
+        "phonetic_tip": "What are you 連讀 wha-ddare-ya；bored of 連讀 bor-dov。",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 3,
+        "start_sec": 25.56,
+        "end_sec": 34.24,
+        "text_en": "What is something that recently moved you? The movie The Martian. Okay, what do you have going on over here? This is a room where I write a lot of songs.",
+        "text_zh": "最近有什麼事讓妳很感動？電影《絕地救援》。好，那妳這邊是在弄什麼空間？這是我平常寫很多歌的房間。",
+        "phonetic_tip": "what do you 弱讀 wha-ddu-ya；going on over here 連讀 go-wi-no-no-ver here。",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 4,
+        "start_sec": 34.24,
+        "end_sec": 38.64,
+        "text_en": "Nice piano! How many guitars do you own? I lost track of that in probably 2007.",
+        "text_zh": "好棒的鋼琴！妳總共有幾把吉他？我大概從 2007 年起就數不清了。",
+        "phonetic_tip": "lost track of 連讀 los-tra-kov（超好用的「數不清/忘記追蹤」）。",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 5,
+        "start_sec": 43.56,
+        "end_sec": 52.88,
+        "text_en": "What's the first thing you do when you get an idea for a song? I record a voice memo of myself singing it, or I write it down in my notes.",
+        "text_zh": "當妳想到寫歌靈感時，第一件做的事是什麼？我會錄一段自己哼唱的語音備忘錄，或是寫進手機筆記裡。",
+        "phonetic_tip": "get an idea 連讀 ge-da-nai-dea；write it down 連讀 wri-did-down。",
+        "is_key_sentence": 1
+      }
+    ],
+    "chunks": [
+      {
+        "line_seq": 0,
+        "phrase": "it's all good",
+        "meaning_zh": "沒事啦、完全沒關係、不用客氣（超萬用口語）",
+        "chinglish_contrast": "it does not matter, you are welcome",
+        "register_tag": "Casual",
+        "connected_speech": "it-sall good（s 連 all，語氣輕鬆上揚）",
+        "example_en": "Sorry I'm five minutes late! — Oh, it's all good, I just got here too.",
+        "example_zh": "抱歉我晚了五分鐘！——喔沒事啦，我也剛到而已。"
+      },
+      {
+        "line_seq": 1,
+        "phrase": "what's keeping you busy these days",
+        "meaning_zh": "最近都在忙些什麼呀？（比 What are you doing lately 更道地！）",
+        "chinglish_contrast": "what makes you busy recently",
+        "register_tag": "Casual",
+        "connected_speech": "what's kee-ping-ya busy these days",
+        "example_en": "Long time no see! What's been keeping you busy these days?",
+        "example_zh": "好久不見！你最近都在忙什麼？"
+      },
+      {
+        "line_seq": 3,
+        "phrase": "what do you have going on over here",
+        "meaning_zh": "你這邊在弄什麼呀？（參觀房間/桌邊聊天超自然問句）",
+        "chinglish_contrast": "what is this place used for",
+        "register_tag": "Casual",
+        "connected_speech": "wha-ddu-ya have go-wi-no-no-ver here",
+        "example_en": "Ooh, it smells amazing—what do you have going on over here in the kitchen?",
+        "example_zh": "喔好香喔，你在廚房這邊煮什麼好料的？"
+      },
+      {
+        "line_seq": 4,
+        "phrase": "lost track of",
+        "meaning_zh": "數不清了、忘記時間/進度了",
+        "chinglish_contrast": "forgot how many / forgot the time",
+        "register_tag": "Casual",
+        "connected_speech": "los-tra-kov（t 合併，k 連 of）",
+        "example_en": "I totally lost track of time while chatting at the café.",
+        "example_zh": "在咖啡廳聊太開心，我完全忘了時間。"
+      }
+    ]
+  },
+  {
+    "youtube_id": "pHv-Ms-NeHk",
+    "title": "Finally Talking About: Toxic Friendships — 進階心態與人際關係深聊 Vlog",
+    "channel": "Sadie Aldis",
+    "topic": "daily",
+    "format": "vlog",
+    "stars": 2,
+    "subtopic": "心態社交",
+    "difficulty": "B2",
+    "duration_sec": 45,
+    "start_sec": 0.0,
+    "end_sec": 45.7,
+    "summary_zh": "生活博主 Sadie Aldis 像跟閨蜜談心一樣，坦誠聊聊「有毒的友誼（toxic friendships）」以及為什麼身邊的朋友會潛移默化影響我們的說話與思考方式。",
+    "why_authentic": "學會在深度聊天中自然表達心理感受與人際觀點（had my fair share of / relate to / you are who you surround yourself with），語感流暢像跟外國好友長聊。",
+    "gist_questions": [
+      {
+        "question": "Sadie 為什麼覺得拍這支影片能讓自己感覺好受一點？",
+        "options": [
+          "因為她可以把過去負面的交友經歷轉化成正向內容、幫助有共鳴的人",
+          "因為她想在網路上點名批評前朋友",
+          "因為她想證明自己從沒遇過壞朋友"
+        ],
+        "answer_index": 0,
+        "explanation": "她說 I'm using the negative friend situations that I've had and turning it into something positive and hopefully helping you guys。"
+      },
+      {
+        "question": "她認為為什麼必須特別花一整支影片談交友？",
+        "options": [
+          "因為你身邊圍繞的人會潛意識影響你的行為、說話與思考方式",
+          "因為朋友越多越容易成功",
+          "因為獨處比交朋友重要"
+        ],
+        "answer_index": 0,
+        "explanation": "她強調 you are who you surround yourself with... you're mirroring them, mimicking their behavior subconsciously。"
+      }
+    ],
+    "output_prompt": {
+      "scenario_zh": "跟好友深聊人際關係或職場相處，說說你對「交對朋友/好環境很重要」的看法（1～2 句英文）。",
+      "target_chunks": [
+        "had my fair share of",
+        "relate to",
+        "surround yourself with"
+      ],
+      "sample_native_answer": "I can totally relate to that—I've had my fair share of draining friendships, and I really believe you become who you surround yourself with."
+    },
+    "lines": [
+      {
+        "seq": 0,
+        "start_sec": 0.08,
+        "end_sec": 6.68,
+        "text_en": "This video might be a little bit controversial because I'm talking about toxic friends,",
+        "text_zh": "這支影片可能會有點爭議，因為我今天要來聊聊「有毒的朋友」，",
+        "phonetic_tip": "a little bit 連讀 a li-ddle bit；talking about 連讀 tal-king-a-bout。",
+        "is_key_sentence": 0
+      },
+      {
+        "seq": 1,
+        "start_sec": 6.68,
+        "end_sec": 11.4,
+        "text_en": "because I have had my fair share of unhealthy friendships, even some toxic friendships.",
+        "text_zh": "因為我自己也經歷過不少不健康的友誼，甚至遇過一些有毒的朋友。",
+        "phonetic_tip": "fair share of 連讀 fair shai-rov（極道地的「沒少經歷過」）。",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 2,
+        "start_sec": 11.4,
+        "end_sec": 19.6,
+        "text_en": "So I am going to tell you how to identify a toxic friend, kind of share some of my experiences—I feel like a lot of you will be able to relate to this.",
+        "text_zh": "所以我打算分享怎麼辨識有毒的朋友，順便聊聊我自己的經歷——我覺得你們很多人應該都會很有共鳴。",
+        "phonetic_tip": "kind of 弱讀 kinda；a lot of you 連讀 a lo-dda-vyu；relate to 連讀 re-late-ta。",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 3,
+        "start_sec": 19.6,
+        "end_sec": 27.92,
+        "text_en": "And having this information out there, I feel like will make me feel better, because it's like I'm using the negative friend situations that I've had and turning it into something positive,",
+        "text_zh": "把這些心得說出來我覺得會讓自己釋懷很多，因為這就像是把過去不愉快的交友經歷，轉化成某種正向的力量，",
+        "phonetic_tip": "turning it into 連讀 tur-ning-i-din-to；I feel like 口語軟化語氣。",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 4,
+        "start_sec": 27.92,
+        "end_sec": 34.04,
+        "text_en": "and hopefully helping you guys. The reason why I'm dedicating a whole video to this is because you are who you surround yourself with.",
+        "text_zh": "也希望能幫到你們。我之所以花一整支影片來聊這件事，是因為你身邊圍繞著什麼樣的人，你就會成為什麼樣的人。",
+        "phonetic_tip": "surround yourself with 節奏俐落，重音落在 surround 與 with。",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 5,
+        "start_sec": 34.04,
+        "end_sec": 43.88,
+        "text_en": "You might not even know that you're doing this, but you are mirroring them—you're mimicking their behavior, the way they talk, the way they think, and you're doing this all subconsciously.",
+        "text_zh": "你可能甚至沒察覺自己在這麼做，但你其實正在映照他們——模仿他們的行為、說話方式、思考模式，而且這一切全都是在潛意識裡發生的。",
+        "phonetic_tip": "not even 連讀 no-de-ven；排比三連拍 the way they talk / the way they think 節奏感極佳！",
+        "is_key_sentence": 1
+      }
+    ],
+    "chunks": [
+      {
+        "line_seq": 1,
+        "phrase": "had my fair share of",
+        "meaning_zh": "經歷過不少、沒少遇過（好事壞事都能用！）",
+        "chinglish_contrast": "I experienced many times of",
+        "register_tag": "Casual",
+        "connected_speech": "had my fair shai-rov",
+        "example_en": "I've had my fair share of awkward small talk at networking events.",
+        "example_zh": "我在社交場合也沒少遇過尷尬寒暄。"
+      },
+      {
+        "line_seq": 2,
+        "phrase": "relate to",
+        "meaning_zh": "很有共鳴、感同身受、理解某人的處境",
+        "chinglish_contrast": "have the same feeling with",
+        "register_tag": "Casual",
+        "connected_speech": "re-LATE-ta（超常用回應：I can totally relate!）",
+        "example_en": "Every time she talks about living alone, I can totally relate to it.",
+        "example_zh": "每次聽她聊獨居生活，我都超有共鳴。"
+      },
+      {
+        "line_seq": 4,
+        "phrase": "you are who you surround yourself with",
+        "meaning_zh": "近朱者赤；你身邊的人塑造了你的樣子",
+        "chinglish_contrast": "your friends will influence what kind of person you are",
+        "register_tag": "Mindset",
+        "connected_speech": "you-ware who you su-rround-yer-self with",
+        "example_en": "I'm much more intentional about my circle now—you really are who you surround yourself with.",
+        "example_zh": "我現在對交友圈更有意識了，身邊的人真的會深深影響自己。"
+      },
+      {
+        "line_seq": 5,
+        "phrase": "subconsciously",
+        "meaning_zh": "潛意識地、不知不覺中",
+        "chinglish_contrast": "without knowing it in my mind",
+        "register_tag": "Neutral",
+        "connected_speech": "sub-CON-scious-ly（重音在第二音節 CON）",
+        "example_en": "When you shadow native vlogs every day, you start picking up their rhythm subconsciously.",
+        "example_zh": "每天跟讀母語者 Vlog，你會在不知不覺中吸收他們的語調節奏。"
+      }
+    ]
+  },
+  {
+    "youtube_id": "ScnAiHZRcL8",
+    "title": "Taipei Street Food Tour — 美食博主帶逛台北小吃與超道地吃貨口語",
+    "channel": "Mark Wiens",
+    "topic": "travel",
+    "format": "vlog",
+    "stars": 1,
+    "subtopic": "美食探店",
+    "difficulty": "B1-B2",
+    "duration_sec": 56,
+    "start_sec": 0.0,
+    "end_sec": 61.0,
+    "summary_zh": "超人氣美食旅遊 YouTuber Mark Wiens 來到台北！聽聽母語者怎麼用熱情生動的口語推薦台灣小吃與街頭美食——下次帶外國朋友逛台灣直接現學現賣！",
+    "why_authentic": "學會用道地英文介紹台灣美食與城市散步（food-obsessed / can't miss / iconic and tasty / a couple blocks away），旅遊聚餐超實用！",
+    "gist_questions": [
+      {
+        "question": "Mark Wiens 用什麼詞形容台灣這個地方？",
+        "options": [
+          "對美食極度狂熱的天堂（food-obsessed island / a paradise if you love to eat）",
+          "一個以高級法式餐廳聞名的城市",
+          "只適合夏天去海邊的島嶼"
+        ],
+        "answer_index": 0,
+        "explanation": "他開頭就說 I'm in the food-obsessed island of Taiwan. If you love to eat, this is a paradise!"
+      },
+      {
+        "question": "他在這支美食 Vlog 裡預計要帶大家吃幾道台北必吃料理？",
+        "options": [
+          "3 道",
+          "5 道絕對不能錯過的經典料理",
+          "10 道甜點"
+        ],
+        "answer_index": 1,
+        "explanation": "他說 we are going to eat five of the absolute best of the dishes you actually can't miss eating when you come to Taipei。"
+      }
+    ],
+    "output_prompt": {
+      "scenario_zh": "外國朋友第一次來台北玩，叫你推薦台灣美食或夜市，用 1～2 句熱情自然的英文跟他說！",
+      "target_chunks": [
+        "food-obsessed",
+        "can't miss",
+        "a couple blocks away"
+      ],
+      "sample_native_answer": "If you love to eat, Taipei is a total paradise! You actually can't miss the beef noodles—there's an iconic spot just a couple blocks away."
+    },
+    "lines": [
+      {
+        "seq": 0,
+        "start_sec": 0.08,
+        "end_sec": 7.6,
+        "text_en": "Hey everyone, hope you're having an amazing day! It's Mark Wiens, and I'm in the food-obsessed island of Taiwan.",
+        "text_zh": "哈囉大家，希望你們今天過得超棒！我是 Mark Wiens，我現在人在對美食超狂熱的寶島台灣。",
+        "phonetic_tip": "having an amazing 連讀 ha-ving-a-na-ma-zing；island 的 s 不發音。",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 1,
+        "start_sec": 7.6,
+        "end_sec": 15.37,
+        "text_en": "If you love to eat, this is a paradise. And so today I'm going to take you on an ultimate Taiwanese food tour,",
+        "text_zh": "如果你熱愛美食，這裡根本就是天堂。所以今天我要帶你們來一場終極台灣美食巡禮，",
+        "phonetic_tip": "this is a 連讀 thi-si-za；going to 弱讀 gonna；take you on 連讀 ta-kyu-won。",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 2,
+        "start_sec": 17.48,
+        "end_sec": 28.48,
+        "text_en": "where we are going to eat five of the absolute best of the dishes you don't want to—you actually can't miss eating when you come to Taipei.",
+        "text_zh": "我們要吃五道最頂尖、你來台北絕對不能錯過的必吃料理。",
+        "phonetic_tip": "five of the 連讀 fai-vo-the；注意他即興自我修正強化語氣：you don't want to—you actually can't miss!",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 3,
+        "start_sec": 28.48,
+        "end_sec": 40.16,
+        "text_en": "So it's going to be an ultimate day of some of the most delicious, some of the greatest, some of the most iconic and tasty Taiwanese foods that you can possibly eat.",
+        "text_zh": "今天絕對會是吃遍全台灣最美味、最經典、最讓人難忘美食的終極一日！",
+        "phonetic_tip": "三段排比強調 most delicious / greatest / most iconic，感受美食博主的抑揚頓挫！",
+        "is_key_sentence": 0
+      },
+      {
+        "seq": 4,
+        "start_sec": 40.16,
+        "end_sec": 45.64,
+        "text_en": "You're not going to want to miss any of this video, and it's all coming up for you right now.",
+        "text_zh": "這支影片的每一秒你都不會想錯過，精彩內容馬上登場！",
+        "phonetic_tip": "not going to want to 連串口語弱讀：not gonna wanna；coming up 連讀 cu-mi-ngup。",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 5,
+        "start_sec": 55.84,
+        "end_sec": 61.04,
+        "text_en": "Now we are just actually a couple blocks away from our first stop.",
+        "text_zh": "我們現在其實距離第一站只剩幾條街的距離而已。",
+        "phonetic_tip": "a couple blocks away 連讀 a cu-pple block-sa-way（美式指路必備口語）。",
+        "is_key_sentence": 1
+      }
+    ],
+    "chunks": [
+      {
+        "line_seq": 0,
+        "phrase": "food-obsessed",
+        "meaning_zh": "對美食極度狂熱的、吃貨魂滿滿的（名詞 + obsessed 超好用！）",
+        "chinglish_contrast": "very crazy about eating food",
+        "register_tag": "Casual",
+        "connected_speech": "FOOD-ob-SESSED（也可套用 coffee-obsessed / travel-obsessed）",
+        "example_en": "My friends are totally coffee-obsessed—we visit three cafés every trip.",
+        "example_zh": "我朋友們都是重度咖啡控，每趟旅行都要跑三家咖啡廳。"
+      },
+      {
+        "line_seq": 2,
+        "phrase": "can't miss",
+        "meaning_zh": "絕對不能錯過、必去/必吃",
+        "chinglish_contrast": "must go to eat",
+        "register_tag": "Casual",
+        "connected_speech": "can't MISS（重音踩在 miss 上加強推薦）",
+        "example_en": "If you visit Tainan, you can't miss trying fresh beef soup in the morning.",
+        "example_zh": "去台南玩的話，早上絕對不能錯過現沖牛肉湯。"
+      },
+      {
+        "line_seq": 4,
+        "phrase": "coming up right now",
+        "meaning_zh": "馬上就要登場、這就來了（開會換頁或介紹下一段也超好用）",
+        "chinglish_contrast": "will show immediately now",
+        "register_tag": "Casual",
+        "connected_speech": "cu-mi-ngup right now",
+        "example_en": "Your iced oat latte is coming up right now!",
+        "example_zh": "您的冰燕麥拿鐵馬上就好！"
+      },
+      {
+        "line_seq": 5,
+        "phrase": "a couple blocks away",
+        "meaning_zh": "就在幾條街外、走幾步就到",
+        "chinglish_contrast": "near here, walk a few minutes",
+        "register_tag": "Casual",
+        "connected_speech": "a cu-pple block-sa-way",
+        "example_en": "The hotel is super convenient—the MRT station is just a couple blocks away.",
+        "example_zh": "這間飯店超方便，捷運站就在幾條街外。"
+      }
+    ]
+  },
+  {
+    "youtube_id": "ODuEl4oNae0",
+    "title": "Traveling to the Least Visited Country — 旅遊冒險＋街頭隨機閒聊 Vlog",
+    "channel": "Yes Theory",
+    "topic": "travel",
+    "format": "vlog",
+    "stars": 2,
+    "subtopic": "旅遊實境",
+    "difficulty": "B2",
+    "duration_sec": 35,
+    "start_sec": 14.5,
+    "end_sec": 49.0,
+    "summary_zh": "冒險旅遊頻道 Yes Theory 決定飛往全球最少遊客造訪的南太平洋小國吐瓦魯！出發前在街頭隨機訪問路人，聽見最真實的即興反應與美式輕鬆對話。",
+    "why_authentic": "真實街頭即興對話＋旅遊紀錄旁白（a quick Google search / Have you ever heard of / sounds like / trying to figure out），聽懂路人自然短句反應！",
+    "gist_questions": [
+      {
+        "question": "他們在街上隨機問路人有沒有聽過「吐瓦魯（Tuvalu）」，大部分路人的反應是？",
+        "options": [
+          "大家都去那裡潛水過",
+          "幾乎都沒聽過，有人猜是酒吧、樂團、動物、電影或衝浪勝地",
+          "大家都知道那是南太平洋的國家"
+        ],
+        "answer_index": 1,
+        "explanation": "路人們各種爆笑猜測：Might be a bar / The band / kind of animal / Is it a surfing spot?"
+      },
+      {
+        "question": "講者一開始是怎麼發現世界上最少遊客造訪的國家是吐瓦魯的？",
+        "options": [
+          "快速 Google 搜尋了一下（after a quick Google search）",
+          "聽旅行社業務推薦的",
+          "看地理課本找到的"
+        ],
+        "answer_index": 0,
+        "explanation": "他說 after a quick Google search, it turns out that neither myself nor most people on the street had ever even heard of this extremely tiny country。"
+      }
+    ],
+    "output_prompt": {
+      "scenario_zh": "跟外國同事聊旅遊夢想清單，聊到一個冷門但聽起來超酷的小地方（1～2 句英文）。",
+      "target_chunks": [
+        "a quick Google search",
+        "ever heard of",
+        "sounds like"
+      ],
+      "sample_native_answer": "Have you ever heard of Tuvalu? After a quick Google search, it turns out it's the least visited country in the world—honestly, it sounds like an unforgettable adventure."
+    },
+    "lines": [
+      {
+        "seq": 0,
+        "start_sec": 14.72,
+        "end_sec": 19.12,
+        "text_en": "What do you think the least visited country in the world is?",
+        "text_zh": "你猜世界上最少遊客造訪的國家是哪一個？",
+        "phonetic_tip": "What do you think 弱讀成 wha-ddu-ya think；in the world is 連讀 worl-diz。",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 1,
+        "start_sec": 19.12,
+        "end_sec": 29.44,
+        "text_en": "Well, after a quick Google search, it turns out that neither myself nor most people on the street had ever even heard of this extremely tiny country in the South Pacific called Tuvalu.",
+        "text_zh": "嗯，快速 Google 查了一下後才發現，別說我自己了，連街上大多數人都從沒聽過這個位在南太平洋、名叫吐瓦魯的超迷你國家。",
+        "phonetic_tip": "after a 連讀 af-te-ra；turns out 連讀 turn-zout；heard of 連讀 her-dov。",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 2,
+        "start_sec": 29.44,
+        "end_sec": 34.8,
+        "text_en": "Have you ever heard of Tuvalu? Tuvalu? Yeah. No, I have not. Might be a bar.",
+        "text_zh": "你有聽過吐瓦魯嗎？吐瓦魯？對。沒有耶，沒聽過。聽起來可能是一間酒吧？",
+        "phonetic_tip": "Have you ever 連讀 ha-vyu-we-ver；Might be a 省略主詞 It，超道地口語短句！",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 3,
+        "start_sec": 34.8,
+        "end_sec": 44.72,
+        "text_en": "A band? Kind of animal? Perhaps a movie? Sounds like a disease. Is it a surfing spot?",
+        "text_zh": "樂團？某種動物？還是電影？聽起來像一種疾病。它是個衝浪勝地嗎？",
+        "phonetic_tip": "Sounds like a 連讀 sound-slai-ka；Is it a 連讀 i-zi-da（短句快節奏跟讀超練反應！）。",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 4,
+        "start_sec": 44.72,
+        "end_sec": 48.72,
+        "text_en": "Yeah. And while trying to figure out how to get there...",
+        "text_zh": "沒錯。就在我們試著搞清楚到底怎麼飛去那裡的同時……",
+        "phonetic_tip": "trying to 弱讀 tryin-ta；figure out 連讀 fi-ger-out。",
+        "is_key_sentence": 0
+      }
+    ],
+    "chunks": [
+      {
+        "line_seq": 1,
+        "phrase": "after a quick Google search",
+        "meaning_zh": "快速 Google 查了一下後（超自然的現代生活敘事開頭）",
+        "chinglish_contrast": "after I searched on Google quickly",
+        "register_tag": "Casual",
+        "connected_speech": "af-te-ra quick Google search",
+        "example_en": "After a quick Google search, we found a hidden jazz bar near our hotel.",
+        "example_zh": "快速 Google 查了一下後，我們在飯店附近找到一家隱藏版爵士酒吧。"
+      },
+      {
+        "line_seq": 2,
+        "phrase": "Have you ever heard of",
+        "meaning_zh": "你有聽過…嗎？（聊天開新話題、推薦冷門好店必用）",
+        "chinglish_contrast": "Do you know about...",
+        "register_tag": "Casual",
+        "connected_speech": "ha-vyu-we-ver her-dov",
+        "example_en": "Have you ever heard of this little bakery tucked behind the station?",
+        "example_zh": "你有聽過藏在車站後面那家小麵包店嗎？"
+      },
+      {
+        "line_seq": 3,
+        "phrase": "sounds like",
+        "meaning_zh": "聽起來像是…（省略主詞 It，母語者聊天最常直接說 Sounds like a plan!）",
+        "chinglish_contrast": "it hears like / it seems like",
+        "register_tag": "Casual",
+        "connected_speech": "sound-slike（d 輕微省略，直接接 like）",
+        "example_en": "Grabbing ramen after the movie? Sounds like a solid plan!",
+        "example_zh": "看完電影去吃拉麵？聽起來是很棒的計畫！"
+      },
+      {
+        "line_seq": 4,
+        "phrase": "figure out",
+        "meaning_zh": "搞清楚、想出辦法解決",
+        "chinglish_contrast": "think and find out how to solve",
+        "register_tag": "Casual",
+        "connected_speech": "fi-ger-out",
+        "example_en": "Don't stress—we'll figure out the train transfer once we land.",
+        "example_zh": "別緊張，等我們降落再搞定轉車就好。"
+      }
+    ]
+  },
+  {
+    "youtube_id": "4fsgqnat758",
+    "title": "I Woke Up at 5am for 30 Days — 晨間作息與自由工作者生活實測 Vlog",
+    "channel": "Matt D'Avella",
+    "topic": "daily",
+    "format": "vlog",
+    "stars": 2,
+    "subtopic": "晨間作息",
+    "difficulty": "B2",
+    "duration_sec": 43,
+    "start_sec": 37.4,
+    "end_sec": 80.0,
+    "summary_zh": "極簡生活紀錄片導演 Matt D'Avella 分享自己從「拖延到凌晨兩點的夜貓自由工作者」，變成愛上捧著咖啡看日出的早起族，並挑戰連續 30 天五點起床！",
+    "why_authentic": "工作作息、拖延、伴侶生活磨合與早晨喝咖啡的超高頻日常英文（put off / up past 2 a.m. / shape my schedule around / my schedule fluctuates），自然又幽默。",
+    "gist_questions": [
+      {
+        "question": "Matt 當初為什麼開始改變熬夜作息、愛上早起？",
+        "options": [
+          "和伴侶 Natalie 同居後，決定配合她的作息調整時間表",
+          "因為咖啡店早上六點就打烊",
+          "因為醫生禁止他熬夜"
+        ],
+        "answer_index": 0,
+        "explanation": "他說 started living with my partner Natalie that I decided to shape my schedule around hers。"
+      },
+      {
+        "question": "他喜歡清晨的什麼特別氛圍？",
+        "options": [
+          "街上完全沒有人可以跑步",
+          "即使在洛杉磯這樣的大城市，早晨端著一杯咖啡看日出，一切都會靜下來",
+          "可以一口氣回覆一百封信"
+        ],
+        "answer_index": 1,
+        "explanation": "他說 watching the sunrise with a cup of coffee, even in a city like Los Angeles, things seem to go quiet in the morning。"
+      }
+    ],
+    "output_prompt": {
+      "scenario_zh": "跟朋友聊自己的睡眠作息（你是早鳥還是夜貓子？平常幾點起床、會不會拖延工作？），用 1～2 句自然英文聊聊！",
+      "target_chunks": [
+        "put off",
+        "up past",
+        "fell in love with"
+      ],
+      "sample_native_answer": "I used to put off my tasks and stay up past midnight, but lately I fell in love with waking up early and enjoying a quiet cup of coffee."
+    },
+    "lines": [
+      {
+        "seq": 0,
+        "start_sec": 37.45,
+        "end_sec": 43.79,
+        "text_en": "Early in my career as a freelancer, I was a late-night worker.",
+        "text_zh": "在我剛開始當自由工作者的職涯早期，我是個徹頭徹尾的深夜工作狂。",
+        "phonetic_tip": "career as a 連讀 ca-ree-ra-za；late-night 連讀 t 不完全爆破。",
+        "is_key_sentence": 0
+      },
+      {
+        "seq": 1,
+        "start_sec": 43.79,
+        "end_sec": 48.98,
+        "text_en": "I would just procrastinate through the day until I couldn't put off my work any longer. I'd often be up past 2 a.m.",
+        "text_zh": "我白天都會一路拖延，直到工作再也拖不下去為止，常常熬夜超過凌晨兩點。",
+        "phonetic_tip": "put off 連讀 pu-doff；be up past 連讀 bi-yup past（超道地「熬夜到過了幾點」）。",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 2,
+        "start_sec": 48.98,
+        "end_sec": 56.45,
+        "text_en": "It wasn't until I started living with my partner Natalie that I decided to shape my schedule around hers. It's at that point that I fell in love with early mornings.",
+        "text_zh": "直到我開始和伴侶 Natalie 同居，我才決定配合她的作息調整我的時間表。就在那個時候，我愛上了清晨。",
+        "phonetic_tip": "shape my schedule around hers 節奏自然；fell in love with 連讀 fe-lin love with。",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 3,
+        "start_sec": 56.45,
+        "end_sec": 64.75,
+        "text_en": "There's something special about watching the sunrise with a cup of coffee. Even in a city like Los Angeles, things seem to go quiet in the morning.",
+        "text_zh": "端著一杯咖啡看日出，有種說不出的特別魅力。就算是在洛杉磯這樣喧鬧的大城市，早晨的一切也彷彿都安靜了下來。",
+        "phonetic_tip": "cup of coffee 連讀 cu-pa coffee；even in a 連讀 e-ve-ni-na。",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 4,
+        "start_sec": 65.11,
+        "end_sec": 72.68,
+        "text_en": "Well, not all the time. I usually wake up between 6 and 7 a.m., but my schedule fluctuates.",
+        "text_zh": "好啦，也不是每次都那麼安靜。我平常大概六到七點起床，但我的作息時間起伏不定。",
+        "phonetic_tip": "not all the time 連讀 no-dall the time；fluctuates（起伏波動）職場與生活都好用。",
+        "is_key_sentence": 1
+      },
+      {
+        "seq": 5,
+        "start_sec": 72.68,
+        "end_sec": 79.94,
+        "text_en": "I wondered how much more productive could I be if I forced myself to wake up at 5 a.m. every single day for 30 days.",
+        "text_zh": "我很好奇：如果我逼自己連續 30 天每天早上五點起床，我的生產力到底能提升多少？",
+        "phonetic_tip": "wake up at 連讀 wa-ku-pat；every single day 強調「每一天不間斷」。",
+        "is_key_sentence": 0
+      }
+    ],
+    "chunks": [
+      {
+        "line_seq": 1,
+        "phrase": "put off",
+        "meaning_zh": "拖延、一延再延（比 postpone 更口語自然）",
+        "chinglish_contrast": "delay doing my work",
+        "register_tag": "Casual",
+        "connected_speech": "pu-doff（t 閃音化為 d 連到 off）",
+        "example_en": "I've been putting off practicing my speaking for months, so I'm starting today.",
+        "example_zh": "我拖延練英文口說好幾個月了，今天終於要開始了。"
+      },
+      {
+        "line_seq": 1,
+        "phrase": "be up past 2 a.m.",
+        "meaning_zh": "熬夜到凌晨兩點過後（比 stay awake until very late 道地十倍！）",
+        "chinglish_contrast": "not sleep until after 2 a.m.",
+        "register_tag": "Casual",
+        "connected_speech": "bi-yup past two-a-em",
+        "example_en": "I was up past midnight binge-watching a new series.",
+        "example_zh": "我追新劇追到過午夜還沒睡。"
+      },
+      {
+        "line_seq": 2,
+        "phrase": "shape my schedule around",
+        "meaning_zh": "配合（某人/某事）來安排調整我的時間表",
+        "chinglish_contrast": "change my time to fit her time",
+        "register_tag": "Neutral",
+        "connected_speech": "shape my schedule-a-round",
+        "example_en": "When traveling with friends, I try to shape my schedule around their flight times.",
+        "example_zh": "跟朋友出國時，我會盡量配合他們的班機時間排行程。"
+      },
+      {
+        "line_seq": 4,
+        "phrase": "my schedule fluctuates",
+        "meaning_zh": "我的作息/行程時常變動不固定",
+        "chinglish_contrast": "my time is not fixed every day",
+        "register_tag": "Business",
+        "connected_speech": "FLUC-tu-ates（重音在第一音節）",
+        "example_en": "My work schedule fluctuates a lot, so 10-minute mobile sessions work best for me.",
+        "example_zh": "我的工作時間很不固定，所以每次 10 分鐘的手機微學習最適合我。"
+      }
+    ]
+  },
   {
     "youtube_id": "UNP03fDSj1U",
     "title": "Try Something New for 30 Days — 打破生活停滯的道地口語",
@@ -212,7 +1076,10 @@ window.SHADOWFLOW_SEED_LESSONS = [
         "example_en": "Can you believe it's already December? This year is just flying by.",
         "example_zh": "你敢信已經十二月了嗎？今年過得真快。"
       }
-    ]
+    ],
+    "format": "ted",
+    "stars": 1,
+    "subtopic": "生活習慣"
   },
   {
     "youtube_id": "kYXiegTXsEs",
@@ -381,7 +1248,10 @@ window.SHADOWFLOW_SEED_LESSONS = [
         "example_en": "Don't worry, there's a great local ramen shop just around the corner.",
         "example_zh": "別擔心，轉角不遠就有一家超讚的在地拉麵店。"
       }
-    ]
+    ],
+    "format": "ted",
+    "stars": 2,
+    "subtopic": "深度旅遊"
   },
   {
     "youtube_id": "p7HKvqRI_Bo",
@@ -540,7 +1410,10 @@ window.SHADOWFLOW_SEED_LESSONS = [
         "example_en": "We built a whole team dedicated to improving mobile onboarding.",
         "example_zh": "我們組建了一整個團隊，專門優化手機端的新手體驗。"
       }
-    ]
+    ],
+    "format": "ted",
+    "stars": 2,
+    "subtopic": "商業金融"
   },
   {
     "youtube_id": "gedoSfZvBgE",
@@ -699,7 +1572,10 @@ window.SHADOWFLOW_SEED_LESSONS = [
         "example_en": "Think you're done with the launch? Not so fast—we still need to test mobile.",
         "example_zh": "以為上線就結束了嗎？慢著，我們還沒測手機版呢。"
       }
-    ]
+    ],
+    "format": "ted",
+    "stars": 2,
+    "subtopic": "科普健康"
   },
   {
     "youtube_id": "jnPfz0WXLIM",
@@ -849,7 +1725,10 @@ window.SHADOWFLOW_SEED_LESSONS = [
         "example_en": "Quick check-in—where are we right now on the Q3 timeline?",
         "example_zh": "快速對一下進度——我們第三季時程目前到哪裡了？"
       }
-    ]
+    ],
+    "format": "ted",
+    "stars": 3,
+    "subtopic": "科技 AI"
   },
   {
     "youtube_id": "arj7oStGLkU",
@@ -1009,6 +1888,9 @@ window.SHADOWFLOW_SEED_LESSONS = [
         "example_en": "Skipping quality checks before launch is simply not an option.",
         "example_zh": "上線前跳過品質檢查絕對行不通。"
       }
-    ]
+    ],
+    "format": "ted",
+    "stars": 2,
+    "subtopic": "幽默敘事"
   }
 ];
