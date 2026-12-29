@@ -45,103 +45,104 @@
     return `${y}-${m}-${day}`;
   }
 
-  function buildInitialDB() {
-    const lessons = [];
-    const srsCards = [];
-    let lessonId = 1;
-    let lineId = 1;
-    let chunkId = 1;
-    let cardId = 1;
+  function hydrateSeedLesson(src, nextIds, srsCards, allowStarterSrs) {
+    const lid = nextIds.lesson++;
+    const lines = (src.lines || []).map((ln) => ({
+      id: nextIds.line++,
+      lesson_id: lid,
+      seq: ln.seq,
+      start_sec: ln.start_sec,
+      end_sec: ln.end_sec,
+      text_en: ln.text_en,
+      text_zh: ln.text_zh || "",
+      phonetic_tip: ln.phonetic_tip || "",
+      is_key_sentence: ln.is_key_sentence || 0,
+      best_score: 0,
+      practice_count: 0,
+    }));
 
-    (window.SHADOWFLOW_SEED_LESSONS || []).forEach((src) => {
-      const lid = lessonId++;
-      const lines = (src.lines || []).map((ln) => ({
-        id: lineId++,
-        lesson_id: lid,
-        seq: ln.seq,
-        start_sec: ln.start_sec,
-        end_sec: ln.end_sec,
-        text_en: ln.text_en,
-        text_zh: ln.text_zh || "",
-        phonetic_tip: ln.phonetic_tip || "",
-        is_key_sentence: ln.is_key_sentence || 0,
-        best_score: 0,
-        practice_count: 0,
-      }));
+    const lineMap = Object.fromEntries(lines.map((l) => [l.seq, l]));
+    const chunks = (src.chunks || []).map((ch, idx) => {
+      const cid = nextIds.chunk++;
+      const refLine = lineMap[ch.line_seq] || lines[0] || { start_sec: src.start_sec, end_sec: src.end_sec, text_en: ch.example_en };
+      const autoEnroll = allowStarterSrs && idx === 0 && src.format === "vlog" && ["2xMAsJ2tzQ8", "XnbCSboujF4", "ScnAiHZRcL8"].includes(src.youtube_id) ? 1 : 0;
 
-      const lineMap = Object.fromEntries(lines.map((l) => [l.seq, l]));
-      const chunks = (src.chunks || []).map((ch, idx) => {
-        const cid = chunkId++;
-        const refLine = lineMap[ch.line_seq] || lines[0] || { start_sec: src.start_sec, end_sec: src.end_sec, text_en: ch.example_en };
-        const autoEnroll = idx === 0 && ["daily", "travel", "science"].includes(src.topic) ? 1 : 0;
-
-        if (autoEnroll) {
-          srsCards.push({
-            id: cardId++,
-            chunk_id: cid,
-            lesson_id: lid,
-            youtube_id: src.youtube_id,
-            phrase: ch.phrase,
-            meaning_zh: ch.meaning_zh,
-            chinglish_contrast: ch.chinglish_contrast || "",
-            context_sentence: refLine.text_en || ch.example_en || "",
-            connected_speech: ch.connected_speech || "",
-            start_sec: refLine.start_sec,
-            end_sec: refLine.end_sec,
-            topic: src.topic,
-            ease_factor: 2.5,
-            interval_days: 0,
-            repetitions: 0,
-            output_passed: 0,
-            due_at: nowIso(),
-            last_reviewed_at: null,
-          });
-        }
-
-        return {
-          id: cid,
+      if (autoEnroll) {
+        srsCards.push({
+          id: nextIds.card++,
+          chunk_id: cid,
           lesson_id: lid,
-          line_seq: ch.line_seq,
+          youtube_id: src.youtube_id,
           phrase: ch.phrase,
           meaning_zh: ch.meaning_zh,
           chinglish_contrast: ch.chinglish_contrast || "",
-          register_tag: ch.register_tag || "Casual",
+          context_sentence: refLine.text_en || ch.example_en || "",
           connected_speech: ch.connected_speech || "",
-          example_en: ch.example_en || "",
-          example_zh: ch.example_zh || "",
           start_sec: refLine.start_sec,
           end_sec: refLine.end_sec,
-          in_srs: autoEnroll,
-        };
-      });
+          topic: src.topic,
+          ease_factor: 2.5,
+          interval_days: 0,
+          repetitions: 0,
+          output_passed: 0,
+          due_at: nowIso(),
+          last_reviewed_at: null,
+        });
+      }
 
-      lessons.push({
-        id: lid,
-        youtube_id: src.youtube_id,
-        title: src.title,
-        channel: src.channel || "YouTube",
-        topic: src.topic,
-        difficulty: src.difficulty || "B2",
-        duration_sec: src.duration_sec || 60,
-        start_sec: src.start_sec || 0,
-        end_sec: src.end_sec || 60,
-        summary_zh: src.summary_zh || "",
-        why_authentic: src.why_authentic || "",
-        gist_questions: src.gist_questions || [],
-        output_prompt: src.output_prompt || {},
-        is_curated: 1,
-        stage_completed: 0,
-        best_shadow_score: 0,
-        mastery_status: "new",
-        last_practiced_at: null,
-        lines,
-        chunks,
-      });
+      return {
+        id: cid,
+        lesson_id: lid,
+        line_seq: ch.line_seq,
+        phrase: ch.phrase,
+        meaning_zh: ch.meaning_zh,
+        chinglish_contrast: ch.chinglish_contrast || "",
+        register_tag: ch.register_tag || "Casual",
+        connected_speech: ch.connected_speech || "",
+        example_en: ch.example_en || "",
+        example_zh: ch.example_zh || "",
+        start_sec: refLine.start_sec,
+        end_sec: refLine.end_sec,
+        in_srs: autoEnroll,
+      };
     });
 
     return {
-      version: 1,
-      nextIds: { lesson: lessonId, line: lineId, chunk: chunkId, card: cardId },
+      id: lid,
+      youtube_id: src.youtube_id,
+      title: src.title,
+      channel: src.channel || "YouTube",
+      topic: src.topic,
+      format: src.format || "ted",
+      stars: src.stars || 2,
+      subtopic: src.subtopic || "",
+      difficulty: src.difficulty || "B2",
+      duration_sec: src.duration_sec || 60,
+      start_sec: src.start_sec || 0,
+      end_sec: src.end_sec || 60,
+      summary_zh: src.summary_zh || "",
+      why_authentic: src.why_authentic || "",
+      gist_questions: src.gist_questions || [],
+      output_prompt: src.output_prompt || {},
+      is_curated: 1,
+      stage_completed: 0,
+      best_shadow_score: 0,
+      mastery_status: "new",
+      last_practiced_at: null,
+      lines,
+      chunks,
+    };
+  }
+
+  function buildInitialDB() {
+    const nextIds = { lesson: 1, line: 1, chunk: 1, card: 1 };
+    const srsCards = [];
+    const lessons = (window.SHADOWFLOW_SEED_LESSONS || []).map((src) =>
+      hydrateSeedLesson(src, nextIds, srsCards, true)
+    );
+    return {
+      version: 2,
+      nextIds,
       lessons,
       srsCards,
       practiceLogs: [],
@@ -153,13 +154,52 @@
     };
   }
 
+  function migrateDB(db) {
+    let changed = false;
+    const seedByYt = Object.fromEntries((window.SHADOWFLOW_SEED_LESSONS || []).map((s) => [s.youtube_id, s]));
+
+    // Backfill format/stars/subtopic on existing lessons
+    db.lessons.forEach((l) => {
+      const s = seedByYt[l.youtube_id];
+      if (!l.format) {
+        l.format = s?.format || (l.is_curated ? "ted" : "vlog");
+        changed = true;
+      }
+      if (!l.stars) {
+        l.stars = s?.stars || 2;
+        changed = true;
+      }
+      if (!l.subtopic) {
+        l.subtopic = s?.subtopic || "";
+        changed = true;
+      }
+    });
+
+    // Seamlessly append any newly added curated lessons (like the 6 new Vlog lessons!) without wiping progress
+    const existingYtIds = new Set(db.lessons.map((l) => l.youtube_id));
+    (window.SHADOWFLOW_SEED_LESSONS || []).forEach((src) => {
+      if (!existingYtIds.has(src.youtube_id)) {
+        const added = hydrateSeedLesson(src, db.nextIds, db.srsCards, false);
+        db.lessons.unshift(added);
+        changed = true;
+      }
+    });
+
+    if (db.version !== 2) {
+      db.version = 2;
+      changed = true;
+    }
+    if (changed) saveDB(db);
+    return db;
+  }
+
   function loadDB() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.lessons) && parsed.lessons.length) {
-          return parsed;
+          return migrateDB(parsed);
         }
       }
     } catch (_) {}
@@ -633,7 +673,7 @@ ${JSON.stringify(compact)}
       return window.SHADOWFLOW_TOPICS || [];
     },
 
-    getToday() {
+    getToday(preferredFormat = "vlog") {
       const db = loadDB();
       const topics = this.getTopics();
       const cutoff = Date.now() - 14 * 86400 * 1000;
@@ -644,7 +684,9 @@ ${JSON.stringify(compact)}
         }
       });
 
-      const sorted = [...db.lessons].sort((a, b) => {
+      const pool = db.lessons.filter((l) => !preferredFormat || preferredFormat === "all" || l.format === preferredFormat);
+      const candidates = pool.length ? pool : db.lessons;
+      const sorted = [...candidates].sort((a, b) => {
         const pa = a.mastery_status === "mastered" ? 2 : a.stage_completed >= 3 ? 1 : 0;
         const pb = b.mastery_status === "mastered" ? 2 : b.stage_completed >= 3 ? 1 : 0;
         return pa - pb || (topicCounts[a.topic] || 0) - (topicCounts[b.topic] || 0) || a.stage_completed - b.stage_completed || a.id - b.id;
@@ -667,14 +709,18 @@ ${JSON.stringify(compact)}
         streak_days: computeStreak(db.practiceLogs),
         topics,
         has_gemini_key: Boolean(db.settings.gemini_api_key),
+        vlog_count: db.lessons.filter((l) => l.format === "vlog").length,
+        ted_count: db.lessons.filter((l) => l.format === "ted").length,
       };
     },
 
-    listLessons(topic = "all") {
+    listLessons(topic = "all", format = "all", stars = 0) {
       const db = loadDB();
       return db.lessons
-        .filter((l) => !topic || topic === "all" || l.topic === topic)
-        .sort((a, b) => a.is_curated - b.is_curated || b.id - a.id)
+        .filter((l) => (!topic || topic === "all" || l.topic === topic))
+        .filter((l) => (!format || format === "all" || l.format === format))
+        .filter((l) => (!stars || Number(stars) === 0 || Number(l.stars) === Number(stars)))
+        .sort((a, b) => a.is_curated - b.is_curated || (a.format === "vlog" ? 0 : 1) - (b.format === "vlog" ? 0 : 1) || a.stars - b.stars || b.id - a.id)
         .map((l) => ({
           ...l,
           chunk_count: (l.chunks || []).length,
@@ -687,7 +733,7 @@ ${JSON.stringify(compact)}
       return db.lessons.find((l) => l.id === Number(lessonId)) || null;
     },
 
-    async importLesson({ url, topic, transcriptText, startSec, customTitle }) {
+    async importLesson({ url, topic, format, stars, transcriptText, startSec, customTitle }) {
       const videoId = extractYoutubeId(url);
       if (!videoId) throw new Error("無法辨識 YouTube 網址或影片 ID，請確認連結格式。");
 
@@ -724,6 +770,9 @@ ${JSON.stringify(compact)}
         title,
         channel: meta.channel,
         topic: topic || "daily",
+        format: format || "vlog",
+        stars: Number(stars) || 2,
+        subtopic: format === "ted" ? "自訂演講" : "自訂 Vlog",
         difficulty: db.settings.target_level || "B2",
         duration_sec: Math.max(15, Math.round(actualEnd - actualStart)),
         start_sec: actualStart,
